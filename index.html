@@ -340,19 +340,27 @@
 
       <!-- Room Code & Secret Words Card -->
       <div class="tactile-card rounded-3xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Room Join Code</p>
-            <div id="gm-room-code" class="font-mono text-4xl font-black tracking-[0.22em] text-white mt-1 select-all">
+            <div id="gm-room-code" class="font-mono text-3xl sm:text-4xl font-black tracking-[0.18em] text-white mt-1 select-all">
               ----
             </div>
           </div>
-          <button id="btn-copy-code" type="button" class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold text-white tactile-btn">
-            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-            </svg>
-            <span id="copy-code-label">Copy Code</span>
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-open-qr" type="button" aria-label="Show QR Code" class="inline-flex items-center gap-1.5 px-3 py-3 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-xs font-bold text-indigo-200 tactile-btn">
+              <svg class="w-4 h-4 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+              </svg>
+              <span>Scan QR</span>
+            </button>
+            <button id="btn-copy-code" type="button" class="inline-flex items-center gap-1.5 px-3 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold text-white tactile-btn">
+              <svg class="w-4 h-4 text-zinc-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="copy-code-label">Copy</span>
+            </button>
+          </div>
         </div>
 
         <!-- GM Secret Reference Bar -->
@@ -403,7 +411,7 @@
         <!-- Empty Lobby Placeholder -->
         <div id="gm-empty-lobby" class="py-6 text-center space-y-1.5 border border-dashed border-zinc-800 rounded-2xl">
           <p class="text-xs font-semibold text-zinc-300">Waiting for players to join...</p>
-          <p class="text-[11px] text-zinc-500">Share code <span id="gm-empty-code" class="font-mono font-bold text-indigo-400">----</span> so players can join on their phones.</p>
+          <p class="text-[11px] text-zinc-500">Tap <span class="text-indigo-300 font-semibold">Scan QR</span> to auto-fill code <span id="gm-empty-code" class="font-mono font-bold text-indigo-400">----</span> on players' phones.</p>
         </div>
       </div>
 
@@ -428,7 +436,7 @@
       <form id="form-join-room" class="tactile-card rounded-3xl p-6 space-y-5">
         <div class="space-y-1">
           <h2 class="text-xl font-black text-white">Enter Room Details</h2>
-          <p class="text-xs text-zinc-400">Ask your Game Master for the 4-character room code.</p>
+          <p id="join-subtitle" class="text-xs text-zinc-400">Ask your Game Master for the 4-character room code.</p>
         </div>
 
         <div class="space-y-4">
@@ -697,6 +705,35 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 4: SCAN QR CODE TO JOIN ==================== -->
+  <div id="modal-qr" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="tactile-card rounded-3xl max-w-sm w-full p-6 space-y-4 text-center border-indigo-500/40">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-400">Scan to Auto-Fill Room</span>
+        <button id="btn-close-qr" type="button" class="p-1.5 rounded-xl text-zinc-400 hover:text-white" aria-label="Close QR Modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- High-Contrast White QR Container -->
+      <div class="bg-white rounded-2xl p-4 inline-flex items-center justify-center mx-auto shadow-lg">
+        <canvas id="qr-canvas" width="240" height="240" class="block"></canvas>
+      </div>
+
+      <div class="space-y-1">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Auto-Opens Room</p>
+        <p id="qr-modal-room-code" class="font-mono text-3xl font-black tracking-[0.25em] text-white">----</p>
+        <p id="qr-modal-url" class="text-[11px] text-zinc-500 break-all pt-1">https://mumssh.github.io/undercover-MrWhite/?room=----</p>
+      </div>
+
+      <button id="btn-qr-done" type="button" class="w-full py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs tactile-btn">
+        Done
+      </button>
+    </div>
+  </div>
+
   <!-- ==================== FIREBASE & GAME LOGIC ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -718,6 +755,7 @@
 
     const appId = typeof __app_id !== "undefined" ? __app_id : "undercover-mrwhite-gh";
     const SESSION_STORAGE_KEY = "undercover_mrwhite_session_v1";
+    const DEFAULT_PUBLIC_URL = "https://mumssh.github.io/undercover-MrWhite/";
 
     let app = null;
     let auth = null;
@@ -761,6 +799,262 @@
     };
 
     const $ = (id) => document.getElementById(id);
+
+    /**
+     * ============================================================================
+     * SELF-CONTAINED QR CODE RENDERER (Byte Mode, Error Correction L, Versions 1-6)
+     * ============================================================================
+     */
+    const QRGenerator = (() => {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+
+      function rsEncode(data, nsym) {
+        let g = [1];
+        for (let i = 0; i < nsym; i++) {
+          const ng = new Array(g.length + 1).fill(0);
+          for (let j = 0; j < g.length; j++) {
+            ng[j] ^= g[j];
+            ng[j + 1] ^= gfMul(g[j], EXP[i]);
+          }
+          g = ng;
+        }
+        const res = data.concat(new Array(nsym).fill(0));
+        for (let i = 0; i < data.length; i++) {
+          const coef = res[i];
+          if (coef !== 0) {
+            for (let j = 1; j < g.length; j++) {
+              res[i + j] ^= gfMul(g[j], coef);
+            }
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      const VERSIONS = [
+        null,
+        { size: 21, dataCw: 19, ecCw: 7, align: [], rem: 0 },
+        { size: 25, dataCw: 34, ecCw: 10, align: [18], rem: 7 },
+        { size: 29, dataCw: 55, ecCw: 15, align: [22], rem: 7 },
+        { size: 33, dataCw: 80, ecCw: 20, align: [26], rem: 7 },
+        { size: 37, dataCw: 108, ecCw: 26, align: [30], rem: 7 },
+        { size: 41, dataCw: 136, ecCw: 36, align: [34], rem: 7 }
+      ];
+
+      function buildMatrix(text) {
+        const bytes = new TextEncoder().encode(text);
+        let ver = 1;
+        while (ver < VERSIONS.length && bytes.length + 2 > VERSIONS[ver].dataCw) ver++;
+        if (ver >= VERSIONS.length) ver = VERSIONS.length - 1;
+
+        const spec = VERSIONS[ver];
+        const N = spec.size;
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+
+        pushBits(0b0100, 4); // Byte mode
+        pushBits(bytes.length, 8);
+        for (const b of bytes) pushBits(b, 8);
+
+        const capBits = spec.dataCw * 8;
+        pushBits(0, Math.min(4, capBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const codewords = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let v = 0;
+          for (let b = 0; b < 8; b++) v = (v << 1) | bits[i + b];
+          codewords.push(v);
+        }
+        const pads = [0xec, 0x11];
+        let pIdx = 0;
+        while (codewords.length < spec.dataCw) {
+          codewords.push(pads[pIdx++ % 2]);
+        }
+
+        const ec = rsEncode(codewords, spec.ecCw);
+        const allBits = [];
+        for (const cw of codewords.concat(ec)) {
+          for (let i = 7; i >= 0; i--) allBits.push((cw >> i) & 1);
+        }
+        for (let i = 0; i < spec.rem; i++) allBits.push(0);
+
+        const grid = Array.from({ length: N }, () => new Array(N).fill(0));
+        const isFunc = Array.from({ length: N }, () => new Array(N).fill(false));
+
+        const setFunc = (r, c, val) => {
+          if (r >= 0 && r < N && c >= 0 && c < N) {
+            grid[r][c] = val ? 1 : 0;
+            isFunc[r][c] = true;
+          }
+        };
+
+        const drawFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const val = inBox && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+              setFunc(r0 + dr, c0 + dc, val);
+            }
+          }
+        };
+
+        drawFinder(0, 0);
+        drawFinder(0, N - 7);
+        drawFinder(N - 7, 0);
+
+        for (const ac of spec.align) {
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const val = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+              setFunc(ac + dr, ac + dc, val);
+            }
+          }
+        }
+
+        for (let i = 8; i < N - 8; i++) {
+          setFunc(6, i, i % 2 === 0);
+          setFunc(i, 6, i % 2 === 0);
+        }
+
+        setFunc(N - 8, 8, 1);
+        for (let i = 0; i < 9; i++) {
+          if (!isFunc[8][i]) setFunc(8, i, 0);
+          if (!isFunc[i][8]) setFunc(i, 8, 0);
+        }
+        for (let i = 0; i < 8; i++) {
+          setFunc(8, N - 1 - i, 0);
+          setFunc(N - 1 - i, 8, 0);
+        }
+
+        let bitIdx = 0;
+        let col = N - 1;
+        let upward = true;
+        while (col > 0) {
+          if (col === 6) col--;
+          for (let step = 0; step < N; step++) {
+            const r = upward ? N - 1 - step : step;
+            for (const dc of [0, -1]) {
+              const c = col + dc;
+              if (!isFunc[r][c]) {
+                grid[r][c] = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+              }
+            }
+          }
+          upward = !upward;
+          col -= 2;
+        }
+
+        const fmtBits = 0x77c4;
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (!isFunc[r][c] && (r + c) % 2 === 0) grid[r][c] ^= 1;
+          }
+        }
+
+        const fmtSeq = [];
+        for (let i = 0; i < 15; i++) fmtSeq.push((fmtBits >> i) & 1);
+        const tlCoords = [
+          [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+          [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+        ];
+        const otherCoords = [
+          [N - 1, 8], [N - 2, 8], [N - 3, 8], [N - 4, 8], [N - 5, 8], [N - 6, 8], [N - 7, 8],
+          [8, N - 8], [8, N - 7], [8, N - 6], [8, N - 5], [8, N - 4], [8, N - 3], [8, N - 2], [8, N - 1]
+        ];
+        for (let i = 0; i < 15; i++) {
+          grid[tlCoords[i][0]][tlCoords[i][1]] = fmtSeq[14 - i];
+          grid[otherCoords[i][0]][otherCoords[i][1]] = fmtSeq[14 - i];
+        }
+        return grid;
+      }
+
+      function renderToCanvas(canvas, text) {
+        const grid = buildMatrix(text);
+        const N = grid.length;
+        const quiet = 3;
+        const totalModules = N + quiet * 2;
+        const size = canvas.width;
+        const cell = size / totalModules;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = "#09090b";
+
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (grid[r][c] === 1) {
+              const x0 = Math.floor((c + quiet) * cell);
+              const y0 = Math.floor((r + quiet) * cell);
+              const x1 = Math.ceil((c + quiet + 1) * cell);
+              const y1 = Math.ceil((r + quiet + 1) * cell);
+              ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+            }
+          }
+        }
+      }
+
+      return { renderToCanvas };
+    })();
+
+    function getShareableGameUrl() {
+      const href = window.location.href.split("#")[0].split("?")[0];
+      const baseUrl = (href.startsWith("http://") || href.startsWith("https://"))
+        ? href
+        : DEFAULT_PUBLIC_URL;
+      const roomCode = (state.activeRoomCode || "").trim().toUpperCase();
+      return roomCode ? `${baseUrl}?room=${encodeURIComponent(roomCode)}` : baseUrl;
+    }
+
+    function openQrModal() {
+      const shareUrl = getShareableGameUrl();
+      const canvas = $("qr-canvas");
+      QRGenerator.renderToCanvas(canvas, shareUrl);
+      $("qr-modal-room-code").textContent = state.activeRoomCode || "----";
+      $("qr-modal-url").textContent = shareUrl;
+      $("modal-qr").classList.remove("hidden");
+    }
+
+    function handleInitialUrlParams() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const roomParam = (params.get("room") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (roomParam.length === 4) {
+          // Clean ?room= from URL so subsequent page refreshes don't override an active session
+          if (window.history && window.history.replaceState) {
+            const cleanUrl = window.location.pathname + window.location.hash;
+            window.history.replaceState({}, document.title, cleanUrl);
+          }
+
+          // If already actively in this exact room, resume directly; otherwise open pre-filled Join screen
+          if (state.activeRoomCode === roomParam && state.roleMode) {
+            subscribeToRoom(roomParam);
+            switchView(state.roleMode === "gm" ? "host-dashboard" : "player-room");
+            return;
+          }
+
+          $("input-join-code").value = roomParam;
+          $("join-subtitle").textContent = `Room ${roomParam} pre-filled from QR scan. Enter your name to join!`;
+          switchView("player-join");
+          setTimeout(() => {
+            $("input-player-name").focus();
+          }, 120);
+        }
+      } catch (_) {}
+    }
 
     function saveSession() {
       try {
@@ -1559,7 +1853,10 @@
         updateSetupStepperUI();
         switchView("host-setup");
       });
-      $("btn-go-join").addEventListener("click", () => switchView("player-join"));
+      $("btn-go-join").addEventListener("click", () => {
+        $("join-subtitle").textContent = "Ask your Game Master for the 4-character room code.";
+        switchView("player-join");
+      });
       $("btn-host-back").addEventListener("click", () => switchView("home"));
       $("btn-join-back").addEventListener("click", () => switchView("home"));
       $("btn-gm-leave").addEventListener("click", () => switchView("home"));
@@ -1580,6 +1877,14 @@
       $("btn-rules-open").addEventListener("click", () => $("modal-rules").classList.remove("hidden"));
       $("btn-close-rules").addEventListener("click", () => $("modal-rules").classList.add("hidden"));
       $("btn-rules-gotit").addEventListener("click", () => $("modal-rules").classList.add("hidden"));
+
+      // QR Modal Events
+      $("btn-open-qr").addEventListener("click", openQrModal);
+      $("btn-close-qr").addEventListener("click", () => $("modal-qr").classList.add("hidden"));
+      $("btn-qr-done").addEventListener("click", () => $("modal-qr").classList.add("hidden"));
+      $("modal-qr").addEventListener("click", (e) => {
+        if (e.target === $("modal-qr")) $("modal-qr").classList.add("hidden");
+      });
 
       document.querySelectorAll(".toggle-visibility-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1636,7 +1941,7 @@
           $("copy-code-label").textContent = "Copied!";
           showToast(`Room code ${code} copied!`, "success");
           setTimeout(() => {
-            $("copy-code-label").textContent = "Copy Code";
+            $("copy-code-label").textContent = "Copy";
           }, 2000);
         } catch (err) {
           showToast("Copy failed—share code manually.", "error");
@@ -1723,6 +2028,7 @@
       bindEvents();
       updateSetupStepperUI();
       updateResumeBanner();
+      handleInitialUrlParams();
       initFirebaseAndAuth();
     }
 
