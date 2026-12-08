@@ -6,7 +6,7 @@
   <title>Undercover &amp; Mr. White — Social Deduction Party Game</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter Font -->
+  <!-- Inter & JetBrains Mono Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -56,20 +56,13 @@
       user-select: none;
       -webkit-user-select: none;
     }
-    @keyframes pulseSlow {
-      0%, 100% { opacity: 0.75; }
-      50% { opacity: 1; }
-    }
-    .animate-pulse-slow {
-      animation: pulseSlow 2.6s infinite ease-in-out;
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
 
   <!-- Top Header -->
   <header class="w-full max-w-md mx-auto px-4 pt-5 pb-3 flex items-center justify-between">
-    <button id="btn-home-nav" class="flex items-center gap-2.5 text-left group focus:outline-none">
+    <button id="btn-home-nav" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
       <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-rose-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
         <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -86,7 +79,7 @@
         <span id="connection-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
         <span id="connection-text">Connecting...</span>
       </span>
-      <button id="btn-rules-open" aria-label="How to play" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 tactile-btn">
+      <button id="btn-rules-open" type="button" aria-label="How to play" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 tactile-btn">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
@@ -116,7 +109,7 @@
 
       <div class="grid grid-cols-1 gap-3.5">
         <!-- Host Card -->
-        <button id="btn-go-host" class="tactile-card tactile-btn rounded-3xl p-5 text-left group hover:border-indigo-500/50 transition-colors relative overflow-hidden">
+        <button id="btn-go-host" type="button" class="tactile-card tactile-btn rounded-3xl p-5 text-left group hover:border-indigo-500/50 transition-colors relative overflow-hidden">
           <div class="flex items-center justify-between">
             <div class="space-y-1 pr-3">
               <div class="inline-flex items-center gap-2 text-indigo-400 font-bold text-xs uppercase tracking-wider">
@@ -136,7 +129,7 @@
         </button>
 
         <!-- Join Card -->
-        <button id="btn-go-join" class="tactile-card tactile-btn rounded-3xl p-5 text-left group hover:border-emerald-500/50 transition-colors relative overflow-hidden">
+        <button id="btn-go-join" type="button" class="tactile-card tactile-btn rounded-3xl p-5 text-left group hover:border-emerald-500/50 transition-colors relative overflow-hidden">
           <div class="flex items-center justify-between">
             <div class="space-y-1 pr-3">
               <div class="inline-flex items-center gap-2 text-emerald-400 font-bold text-xs uppercase tracking-wider">
@@ -156,22 +149,27 @@
         </button>
       </div>
 
-      <!-- Resume Session Banner (populated dynamically if local session exists in memory) -->
+      <!-- Resume Session Banner -->
       <div id="resume-banner" class="hidden tactile-card rounded-2xl p-4 border-amber-500/30 bg-amber-500/5 flex items-center justify-between gap-3">
-        <div>
+        <div class="min-w-0">
           <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">Active Session</p>
-          <p id="resume-label" class="text-sm font-semibold text-white mt-0.5">Room ABCD</p>
+          <p id="resume-label" class="text-sm font-semibold text-white mt-0.5 truncate">Room ABCD</p>
         </div>
-        <button id="btn-resume-session" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs tactile-btn">
-          Re-enter
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-clear-session" type="button" class="px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold text-xs tactile-btn">
+            Dismiss
+          </button>
+          <button id="btn-resume-session" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs tactile-btn">
+            Re-enter
+          </button>
+        </div>
       </div>
     </section>
 
     <!-- ==================== VIEW 2: HOST SETUP FORM ==================== -->
     <section id="view-host-setup" class="hidden space-y-4">
       <div class="flex items-center justify-between">
-        <button id="btn-host-back" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white py-1">
+        <button id="btn-host-back" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white py-1">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
@@ -322,7 +320,7 @@
     <section id="view-host-dashboard" class="hidden space-y-4">
       <!-- Top Bar -->
       <div class="flex items-center justify-between">
-        <button id="btn-gm-leave" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white py-1">
+        <button id="btn-gm-leave" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white py-1">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
@@ -349,7 +347,7 @@
               ----
             </div>
           </div>
-          <button id="btn-copy-code" class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold text-white tactile-btn">
+          <button id="btn-copy-code" type="button" class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold text-white tactile-btn">
             <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
             </svg>
@@ -369,7 +367,7 @@
               <span id="gm-word-undercover" class="font-mono font-bold text-white">••••••</span>
             </div>
           </div>
-          <button id="btn-gm-toggle-secrets" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-bold text-zinc-300 tactile-btn">
+          <button id="btn-gm-toggle-secrets" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-bold text-zinc-300 tactile-btn">
             Peek Words &amp; Roles
           </button>
         </div>
@@ -387,7 +385,7 @@
             </p>
           </div>
           <div class="flex items-center gap-1.5">
-            <button id="btn-next-round" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-200 tactile-btn">
+            <button id="btn-next-round" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-200 tactile-btn">
               + Round
             </button>
           </div>
@@ -400,9 +398,7 @@
         </div>
 
         <!-- Players List -->
-        <div id="gm-players-list" class="space-y-2.5">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="gm-players-list" class="space-y-2.5"></div>
 
         <!-- Empty Lobby Placeholder -->
         <div id="gm-empty-lobby" class="py-6 text-center space-y-1.5 border border-dashed border-zinc-800 rounded-2xl">
@@ -412,7 +408,7 @@
       </div>
 
       <!-- Reset / New Round Action -->
-      <button id="btn-open-reset-modal" class="w-full py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-extrabold text-zinc-200 tracking-wide tactile-btn">
+      <button id="btn-open-reset-modal" type="button" class="w-full py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-extrabold text-zinc-200 tracking-wide tactile-btn">
         New Round / Reset Room with New Words
       </button>
     </section>
@@ -420,7 +416,7 @@
     <!-- ==================== VIEW 4: PLAYER JOIN SCREEN ==================== -->
     <section id="view-player-join" class="hidden space-y-4">
       <div class="flex items-center justify-between">
-        <button id="btn-join-back" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white py-1">
+        <button id="btn-join-back" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white py-1">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
@@ -474,7 +470,7 @@
     <section id="view-player-room" class="hidden space-y-4">
       <!-- Top Bar -->
       <div class="flex items-center justify-between">
-        <button id="btn-player-leave" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white py-1">
+        <button id="btn-player-leave" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white py-1">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
@@ -498,7 +494,7 @@
         </span>
       </div>
 
-      <!-- GAME OVER / FINAL REVEAL SCREEN (Shown when room.status === 'ended') -->
+      <!-- GAME OVER / FINAL REVEAL SCREEN -->
       <div id="player-gameover-card" class="hidden tactile-card rounded-3xl p-5 space-y-4 border-indigo-500/40">
         <div id="player-winner-header" class="rounded-2xl p-4 text-center space-y-1">
           <p id="player-winner-eyebrow" class="text-[11px] font-extrabold uppercase tracking-widest"></p>
@@ -523,7 +519,7 @@
         </div>
       </div>
 
-      <!-- PRIVACY SHIELD & SECRET ROLE CARD (Shown while game is active) -->
+      <!-- PRIVACY SHIELD & SECRET ROLE CARD -->
       <div id="player-active-card-wrapper" class="space-y-3">
         <div
           id="privacy-card"
@@ -583,7 +579,7 @@
             type="button"
             class="py-4 px-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-300 tactile-btn"
           >
-            Toggle Lock
+            Keep Open
           </button>
         </div>
       </div>
@@ -596,9 +592,7 @@
           </h3>
           <span class="text-[11px] text-zinc-500">Live status</span>
         </div>
-        <div id="player-roster-list" class="space-y-2">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="player-roster-list" class="space-y-2"></div>
       </div>
     </section>
 
@@ -627,10 +621,10 @@
         </p>
       </div>
       <div class="grid grid-cols-1 gap-2.5 pt-1">
-        <button id="btn-mrwhite-correct" class="w-full py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs tracking-wide tactile-btn">
+        <button id="btn-mrwhite-correct" type="button" class="w-full py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs tracking-wide tactile-btn">
           Guessed Correctly — Mr. White Steals Win!
         </button>
-        <button id="btn-mrwhite-wrong" class="w-full py-3.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs tracking-wide tactile-btn">
+        <button id="btn-mrwhite-wrong" type="button" class="w-full py-3.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs tracking-wide tactile-btn">
           Wrong Guess — Eliminate Mr. White
         </button>
       </div>
@@ -642,7 +636,7 @@
     <div class="tactile-card rounded-3xl max-w-sm w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-black text-white">New Round / Reset Room</h3>
-        <button id="btn-close-reset" class="p-1.5 rounded-xl text-zinc-400 hover:text-white">
+        <button id="btn-close-reset" type="button" class="p-1.5 rounded-xl text-zinc-400 hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -677,7 +671,7 @@
     <div class="tactile-card rounded-3xl max-w-sm w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-black text-white">How to Play</h3>
-        <button id="btn-close-rules" class="p-1.5 rounded-xl text-zinc-400 hover:text-white">
+        <button id="btn-close-rules" type="button" class="p-1.5 rounded-xl text-zinc-400 hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -697,7 +691,7 @@
           <p>Receives NO word. Listen to everyone's clues and bluff. If voted out, Mr. White gets one final guess at the Civilian word to steal the win!</p>
         </div>
       </div>
-      <button id="btn-rules-gotit" class="w-full py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs tactile-btn">
+      <button id="btn-rules-gotit" type="button" class="w-full py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs tactile-btn">
         Got It
       </button>
     </div>
@@ -707,22 +701,15 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    /**
-     * ============================================================================
-     * 1. FIREBASE INITIALIZATION
-     * Supports both the hosted canvas environment (__firebase_config) and
-     * standalone GitHub Pages deployment (replace placeholder config if self-hosting).
-     * ============================================================================
-     */
     const defaultGithubPagesConfig = {
-    apiKey: "AIzaSyDCnlylbUbNdH61PNiXfgYTGLgd07BTauw",
-    authDomain: "undercover-party-game-61bd0.firebaseapp.com",
-    projectId: "undercover-party-game-61bd0",
-    storageBucket: "undercover-party-game-61bd0.firebasestorage.app",
-    messagingSenderId: "343042307322",
-    appId: "1:343042307322:web:b69697700783cbbe3e0543"
+      apiKey: "AIzaSyDCnlylbUbNdH61PNiXfgYTGLgd07BTauw",
+      authDomain: "undercover-party-game-61bd0.firebaseapp.com",
+      projectId: "undercover-party-game-61bd0",
+      storageBucket: "undercover-party-game-61bd0.firebasestorage.app",
+      messagingSenderId: "343042307322",
+      appId: "1:343042307322:web:b69697700783cbbe3e0543"
     };
 
     const firebaseConfig = (typeof __firebase_config !== "undefined" && __firebase_config)
@@ -730,13 +717,13 @@
       : defaultGithubPagesConfig;
 
     const appId = typeof __app_id !== "undefined" ? __app_id : "undercover-mrwhite-gh";
+    const SESSION_STORAGE_KEY = "undercover_mrwhite_session_v1";
 
     let app = null;
     let auth = null;
     let db = null;
     let currentUser = null;
 
-    // 15 Clever Built-in Word Pairs for GM Inspiration
     const WORD_PAIRS = [
       ["Coffee", "Tea"],
       ["Beach", "Swimming Pool"],
@@ -755,11 +742,6 @@
       ["Harry Potter", "Star Wars"]
     ];
 
-    /**
-     * ============================================================================
-     * 2. APPLICATION STATE (In-Memory)
-     * ============================================================================
-     */
     const state = {
       view: "home",
       setup: {
@@ -778,12 +760,50 @@
       pendingMrWhiteIndex: null
     };
 
-    /**
-     * ============================================================================
-     * 3. DOM HELPERS & UI UTILITIES
-     * ============================================================================
-     */
     const $ = (id) => document.getElementById(id);
+
+    function saveSession() {
+      try {
+        if (state.activeRoomCode && state.roleMode) {
+          localStorage.setItem(
+            SESSION_STORAGE_KEY,
+            JSON.stringify({
+              activeRoomCode: state.activeRoomCode,
+              roleMode: state.roleMode,
+              playerName: state.playerName
+            })
+          );
+        } else {
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+        }
+      } catch (_) {}
+    }
+
+    function restoreSessionFromStorage() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.activeRoomCode && parsed.roleMode) {
+          state.activeRoomCode = parsed.activeRoomCode;
+          state.roleMode = parsed.roleMode;
+          state.playerName = parsed.playerName || null;
+        }
+      } catch (_) {}
+    }
+
+    function clearSavedSession() {
+      state.activeRoomCode = null;
+      state.roleMode = null;
+      state.playerName = null;
+      state.roomData = null;
+      if (state.unsubscribeRoom) {
+        state.unsubscribeRoom();
+        state.unsubscribeRoom = null;
+      }
+      saveSession();
+      updateResumeBanner();
+    }
 
     function showToast(message, type = "info") {
       const container = $("toast-container");
@@ -800,7 +820,7 @@
         toast.style.opacity = "0";
         toast.style.transform = "translateY(-6px)";
         setTimeout(() => toast.remove(), 220);
-      }, 3000);
+      }, 3400);
     }
 
     function switchView(viewName) {
@@ -823,30 +843,25 @@
       }
     }
 
-    function setConnectionStatus(status) {
+    function setConnectionStatus(status, customLabel) {
       const dot = $("connection-dot");
       const text = $("connection-text");
       if (status === "connected") {
         dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-        text.textContent = "Live Sync";
+        text.textContent = customLabel || "Live Sync";
       } else if (status === "error") {
         dot.className = "w-2 h-2 rounded-full bg-rose-500";
-        text.textContent = "Config Needed";
+        text.textContent = customLabel || "Auth Error";
       } else {
         dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
-        text.textContent = "Connecting...";
+        text.textContent = customLabel || "Connecting...";
       }
     }
 
-    /**
-     * ============================================================================
-     * 4. AUTHENTICATION & FIRESTORE PATHS (Strict Compliance)
-     * ============================================================================
-     */
     async function initFirebaseAndAuth() {
       try {
         if (!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_FIREBASE_API_KEY") {
-          setConnectionStatus("error");
+          setConnectionStatus("error", "Config Needed");
           showToast("Add your Firebase config in index.html to enable multiplayer sync.", "error");
           return;
         }
@@ -868,23 +883,23 @@
         }
       } catch (err) {
         console.error("Firebase init/auth error:", err);
-        setConnectionStatus("error");
-        showToast("Connection failed. Check network or Firebase setup.", "error");
+        const code = err?.code || "error";
+        setConnectionStatus("error", "Setup Needed");
+        if (code === "auth/operation-not-allowed") {
+          showToast("Enable Anonymous Sign-In in Firebase Authentication.", "error");
+        } else if (code === "auth/unauthorized-domain") {
+          showToast("Add your domain to Firebase Authorized Domains.", "error");
+        } else {
+          showToast(`Firebase error (${code}). Check Console settings.`, "error");
+        }
       }
     }
 
-    // Strict Artifact Public Collection Path: /artifacts/{appId}/public/data/rooms/{roomCode}
     function getRoomDocRef(roomCode) {
       return doc(db, "artifacts", appId, "public", "data", "rooms", roomCode.toUpperCase());
     }
 
-    /**
-     * ============================================================================
-     * 5. GAME LOGIC HELPERS (Deck Shuffling, Code Gen, Win Condition Check)
-     * ============================================================================
-     */
     function generateRoomCode() {
-      // Excludes ambiguous characters O, 0, I, 1
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let code = "";
       for (let i = 0; i < 4; i++) {
@@ -900,7 +915,6 @@
         ...Array(undercovers).fill("undercover"),
         ...Array(mrWhites).fill("mrwhite")
       ];
-      // Fisher-Yates shuffle
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -910,12 +924,10 @@
 
     function evaluateWinCondition(room) {
       if (!room || !room.players || room.players.length === 0) return null;
-      // Only evaluate once at least 1 player has been eliminated or all slots filled & active
       const activePlayers = room.players.filter((p) => !p.eliminated);
       const activeCivilians = activePlayers.filter((p) => p.role === "civilian").length;
       const activeInfiltrators = activePlayers.filter((p) => p.role === "undercover" || p.role === "mrwhite").length;
 
-      // Also account for unjoined slots so game doesn't prematurely end while lobby is still filling
       const remainingUnassignedRoles = (room.roleDeck || []).slice(room.players.length);
       const unassignedCivilians = remainingUnassignedRoles.filter((r) => r === "civilian").length;
       const unassignedInfiltrators = remainingUnassignedRoles.filter((r) => r === "undercover" || r === "mrwhite").length;
@@ -946,11 +958,6 @@
       return WORD_PAIRS[Math.floor(Math.random() * WORD_PAIRS.length)];
     }
 
-    /**
-     * ============================================================================
-     * 6. ROOM SUBSCRIPTION (Real-time Firestore Sync)
-     * ============================================================================
-     */
     function subscribeToRoom(roomCode) {
       if (state.unsubscribeRoom) {
         state.unsubscribeRoom();
@@ -963,8 +970,7 @@
         (snapshot) => {
           if (!snapshot.exists()) {
             showToast("Room no longer exists.", "error");
-            state.activeRoomCode = null;
-            state.roomData = null;
+            clearSavedSession();
             switchView("home");
             return;
           }
@@ -977,16 +983,11 @@
         },
         (error) => {
           console.error("Room snapshot error:", error);
-          showToast("Lost connection to room updates.", "error");
+          showToast(`Sync error (${error?.code || "network"}). Check Firestore rules.`, "error");
         }
       );
     }
 
-    /**
-     * ============================================================================
-     * 7. GAME MASTER (HOST) ACTIONS & RENDERING
-     * ============================================================================
-     */
     function updateSetupStepperUI() {
       const { total, undercover, mrwhite } = state.setup;
       const civilian = total - undercover - mrwhite;
@@ -1015,7 +1016,7 @@
     async function handleCreateRoom(e) {
       e.preventDefault();
       if (!currentUser || !db) {
-        showToast("Please wait for connection before creating a room.", "error");
+        showToast("Not connected to Firebase yet. Check top-right status.", "error");
         return;
       }
 
@@ -1038,7 +1039,6 @@
       submitBtn.textContent = "Creating Room...";
 
       try {
-        // Generate a collision-free 4-character room code
         let roomCode = generateRoomCode();
         let attempts = 0;
         while (attempts < 5) {
@@ -1061,7 +1061,7 @@
           roleDeck,
           players: [],
           round: 1,
-          status: "active", // 'active' | 'ended'
+          status: "active",
           winner: null,
           winnerTitle: "",
           winnerDesc: "",
@@ -1072,13 +1072,15 @@
 
         state.activeRoomCode = roomCode;
         state.roleMode = "gm";
+        state.playerName = null;
         state.gmPeekSecrets = false;
+        saveSession();
         subscribeToRoom(roomCode);
         switchView("host-dashboard");
         showToast(`Room ${roomCode} created!`, "success");
       } catch (err) {
         console.error("Create room failed:", err);
-        showToast("Could not create room. Please try again.", "error");
+        showToast(`Could not create room (${err?.code || "error"}). Check Firestore rules.`, "error");
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "Create Room & Generate Code";
@@ -1095,13 +1097,11 @@
       $("gm-max-count").textContent = room.totalPlayers;
       $("gm-round-number").textContent = room.round || 1;
 
-      // Secrets Peek Toggle
       const showSecrets = state.gmPeekSecrets || room.status === "ended";
       $("gm-word-civilian").textContent = showSecrets ? room.civilianWord : "••••••";
       $("gm-word-undercover").textContent = showSecrets ? room.undercoverWord : "••••••";
       $("btn-gm-toggle-secrets").textContent = state.gmPeekSecrets ? "Hide Words & Roles" : "Peek Words & Roles";
 
-      // Winner Banner
       const winnerBanner = $("gm-winner-banner");
       if (room.status === "ended" && room.winner) {
         winnerBanner.classList.remove("hidden");
@@ -1120,7 +1120,6 @@
         winnerBanner.classList.add("hidden");
       }
 
-      // Suggested starting speaker (excludes Mr. White per classic rules)
       const activeNonMrWhite = room.players.filter((p) => !p.eliminated && p.role !== "mrwhite");
       if (activeNonMrWhite.length > 0 && room.status === "active") {
         $("gm-starter-callout").classList.remove("hidden");
@@ -1130,7 +1129,6 @@
         $("gm-starter-callout").classList.add("hidden");
       }
 
-      // Render Player List
       const listEl = $("gm-players-list");
       const emptyEl = $("gm-empty-lobby");
       listEl.innerHTML = "";
@@ -1172,7 +1170,7 @@
           <div class="shrink-0">
             ${
               !isElim && room.status === "active"
-                ? `<button data-elim-index="${idx}" class="btn-eliminate-player px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold tactile-btn">
+                ? `<button type="button" data-elim-index="${idx}" class="btn-eliminate-player px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold tactile-btn">
                     Eliminate
                   </button>`
                 : ""
@@ -1182,7 +1180,6 @@
         listEl.appendChild(card);
       });
 
-      // Attach eliminate listeners
       document.querySelectorAll(".btn-eliminate-player").forEach((btn) => {
         btn.addEventListener("click", () => {
           const idx = parseInt(btn.getAttribute("data-elim-index"), 10);
@@ -1197,7 +1194,6 @@
 
       const targetPlayer = room.players[playerIndex];
 
-      // If target is Mr. White, trigger the Last-Chance Guess modal first
       if (targetPlayer.role === "mrwhite") {
         state.pendingMrWhiteIndex = playerIndex;
         $("modal-mrwhite-name").textContent = targetPlayer.name;
@@ -1263,7 +1259,6 @@
         room.mrWhiteCount
       );
 
-      // Re-assign fresh roles to all currently connected players
       const resetPlayers = room.players.map((p, idx) => ({
         ...p,
         role: newDeck[idx] || "civilian",
@@ -1293,15 +1288,10 @@
       }
     }
 
-    /**
-     * ============================================================================
-     * 8. PLAYER JOIN & PRIVATE ROLE SCREEN
-     * ============================================================================
-     */
     async function handleJoinRoom(e) {
       e.preventDefault();
       if (!currentUser || !db) {
-        showToast("Connecting to server... try again in a second.", "error");
+        showToast("Not connected to Firebase yet. Check top-right status.", "error");
         return;
       }
 
@@ -1323,60 +1313,60 @@
 
       try {
         const roomRef = getRoomDocRef(code);
-        const snap = await getDoc(roomRef);
+        const result = await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(roomRef);
+          if (!snap.exists()) {
+            throw new Error("ROOM_NOT_FOUND");
+          }
 
-        if (!snap.exists()) {
-          showToast(`Room "${code}" not found.`, "error");
-          return;
-        }
+          const room = snap.data();
+          const players = room.players || [];
+          const existingIndex = players.findIndex(
+            (p) => p.name.toLowerCase() === name.toLowerCase()
+          );
 
-        const room = snap.data();
-        const existingIndex = (room.players || []).findIndex(
-          (p) => p.name.toLowerCase() === name.toLowerCase()
-        );
+          if (existingIndex !== -1) {
+            return { reconnected: true, canonicalName: players[existingIndex].name };
+          }
 
-        // Reconnect existing player seamlessly if name matches
-        if (existingIndex !== -1) {
-          state.activeRoomCode = code;
-          state.roleMode = "player";
-          state.playerName = room.players[existingIndex].name;
-          state.playerPeekLocked = false;
-          state.playerHoldingPeek = false;
-          subscribeToRoom(code);
-          switchView("player-room");
-          showToast(`Reconnected as ${state.playerName}!`, "success");
-          return;
-        }
+          if (players.length >= room.totalPlayers) {
+            throw new Error("ROOM_FULL");
+          }
 
-        // Check if room is full
-        if (room.players.length >= room.totalPlayers) {
-          showToast("This room is already full.", "error");
-          return;
-        }
+          const assignedRole = room.roleDeck[players.length] || "civilian";
+          const newPlayer = {
+            uid: currentUser.uid,
+            name,
+            role: assignedRole,
+            eliminated: false,
+            joinedAt: Date.now()
+          };
 
-        const assignedRole = room.roleDeck[room.players.length] || "civilian";
-        const newPlayer = {
-          uid: currentUser.uid,
-          name,
-          role: assignedRole,
-          eliminated: false,
-          joinedAt: Date.now()
-        };
-
-        const updatedPlayers = [...room.players, newPlayer];
-        await updateDoc(roomRef, { players: updatedPlayers });
+          transaction.update(roomRef, { players: [...players, newPlayer] });
+          return { reconnected: false, canonicalName: name };
+        });
 
         state.activeRoomCode = code;
         state.roleMode = "player";
-        state.playerName = name;
+        state.playerName = result.canonicalName;
         state.playerPeekLocked = false;
         state.playerHoldingPeek = false;
+        saveSession();
         subscribeToRoom(code);
         switchView("player-room");
-        showToast(`Joined Room ${code}!`, "success");
+        showToast(
+          result.reconnected ? `Reconnected as ${result.canonicalName}!` : `Joined Room ${code}!`,
+          "success"
+        );
       } catch (err) {
         console.error("Join room error:", err);
-        showToast("Failed to join room. Check code and try again.", "error");
+        if (err.message === "ROOM_NOT_FOUND") {
+          showToast(`Room "${code}" not found.`, "error");
+        } else if (err.message === "ROOM_FULL") {
+          showToast("This room is already full.", "error");
+        } else {
+          showToast(`Failed to join (${err?.code || "error"}).`, "error");
+        }
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "Join Room & Get Role";
@@ -1396,7 +1386,6 @@
         (p) => p.name.toLowerCase() === (state.playerName || "").toLowerCase()
       );
 
-      // Update status pill
       const statusPill = $("player-status-pill");
       if (me && me.eliminated) {
         statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 border border-rose-500/30 text-rose-300";
@@ -1406,7 +1395,6 @@
         statusPill.textContent = `Active • Round ${room.round || 1}`;
       }
 
-      // Game Over vs Active Role Card
       if (room.status === "ended") {
         $("player-active-card-wrapper").classList.add("hidden");
         $("player-gameover-card").classList.remove("hidden");
@@ -1426,7 +1414,6 @@
         $("reveal-civilian-word").textContent = room.civilianWord;
         $("reveal-undercover-word").textContent = room.undercoverWord;
 
-        // Render full role reveal list
         const finalRolesEl = $("player-final-roles-list");
         finalRolesEl.innerHTML = "";
         room.players.forEach((p) => {
@@ -1449,7 +1436,6 @@
         updatePrivacyCardVisual();
       }
 
-      // Render Live Roster
       const rosterEl = $("player-roster-list");
       rosterEl.innerHTML = "";
       room.players.forEach((p) => {
@@ -1495,7 +1481,6 @@
         objective.textContent = "Give a subtle 1-word clue that proves you know the secret word without giving it away to Mr. White.";
       } else if (role === "undercover") {
         if (room.blindUndercover) {
-          // Classic Blind Undercover mode: looks identical to Civilian card so player must deduce their status!
           badge.className = "inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-sky-500/20 border border-sky-500/40 text-sky-300";
           badge.textContent = "SECRET WORD";
           caption.textContent = "Your Word (Civilian or Undercover)";
@@ -1568,13 +1553,7 @@
       return div.innerHTML;
     }
 
-    /**
-     * ============================================================================
-     * 9. EVENT LISTENERS WIRING
-     * ============================================================================
-     */
     function bindEvents() {
-      // Header & Navigation
       $("btn-home-nav").addEventListener("click", () => switchView("home"));
       $("btn-go-host").addEventListener("click", () => {
         updateSetupStepperUI();
@@ -1586,17 +1565,22 @@
       $("btn-gm-leave").addEventListener("click", () => switchView("home"));
       $("btn-player-leave").addEventListener("click", () => switchView("home"));
 
+      $("btn-clear-session").addEventListener("click", () => {
+        clearSavedSession();
+        showToast("Session dismissed.", "info");
+      });
+
       $("btn-resume-session").addEventListener("click", () => {
+        if (!state.activeRoomCode || !state.roleMode) return;
+        subscribeToRoom(state.activeRoomCode);
         if (state.roleMode === "gm") switchView("host-dashboard");
         else if (state.roleMode === "player") switchView("player-room");
       });
 
-      // Rules Modal
       $("btn-rules-open").addEventListener("click", () => $("modal-rules").classList.remove("hidden"));
       $("btn-close-rules").addEventListener("click", () => $("modal-rules").classList.add("hidden"));
       $("btn-rules-gotit").addEventListener("click", () => $("modal-rules").classList.add("hidden"));
 
-      // Mask / Unmask Secret Inputs in Host Setup
       document.querySelectorAll(".toggle-visibility-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const targetId = btn.getAttribute("data-toggle-input");
@@ -1606,7 +1590,6 @@
         });
       });
 
-      // Random Word Pair Quick-Fill
       $("btn-random-pair").addEventListener("click", () => {
         const [civ, und] = getRandomWordPair();
         const civInput = $("input-civilian-word");
@@ -1618,7 +1601,6 @@
         showToast(`Loaded: ${civ} / ${und}`, "info");
       });
 
-      // Role Steppers
       document.querySelectorAll("[data-stepper]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const field = btn.getAttribute("data-stepper");
@@ -1635,19 +1617,22 @@
         });
       });
 
-      // Host Create Room Form
       $("form-create-room").addEventListener("submit", handleCreateRoom);
 
-      // Copy Room Code (iFrame-safe execCommand fallback + modern clipboard)
-      $("btn-copy-code").addEventListener("click", () => {
+      $("btn-copy-code").addEventListener("click", async () => {
         const code = state.activeRoomCode;
         if (!code) return;
-        const tempInput = document.createElement("input");
-        tempInput.value = code;
-        document.body.appendChild(tempInput);
-        tempInput.select();
         try {
-          document.execCommand("copy");
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(code);
+          } else {
+            const tempInput = document.createElement("input");
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+          }
           $("copy-code-label").textContent = "Copied!";
           showToast(`Room code ${code} copied!`, "success");
           setTimeout(() => {
@@ -1656,16 +1641,13 @@
         } catch (err) {
           showToast("Copy failed—share code manually.", "error");
         }
-        document.body.removeChild(tempInput);
       });
 
-      // GM Toggle Peek Words & Roles
       $("btn-gm-toggle-secrets").addEventListener("click", () => {
         state.gmPeekSecrets = !state.gmPeekSecrets;
         renderGmDashboard();
       });
 
-      // GM Next Round Counter
       $("btn-next-round").addEventListener("click", async () => {
         if (!state.roomData) return;
         const nextRound = (state.roomData.round || 1) + 1;
@@ -1677,7 +1659,6 @@
         }
       });
 
-      // Mr. White Modal Actions
       $("btn-mrwhite-correct").addEventListener("click", async () => {
         $("modal-mrwhite").classList.add("hidden");
         if (state.pendingMrWhiteIndex !== null) {
@@ -1694,7 +1675,6 @@
         }
       });
 
-      // Reset Room Modal
       $("btn-open-reset-modal").addEventListener("click", () => $("modal-reset").classList.remove("hidden"));
       $("btn-close-reset").addEventListener("click", () => $("modal-reset").classList.add("hidden"));
       $("btn-reset-random-pair").addEventListener("click", () => {
@@ -1704,13 +1684,11 @@
       });
       $("form-reset-room").addEventListener("submit", handleResetRoom);
 
-      // Player Join Form
       $("input-join-code").addEventListener("input", (e) => {
         e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
       });
       $("form-join-room").addEventListener("submit", handleJoinRoom);
 
-      // Privacy Shield Hold-to-Peek & Toggle Lock (Touch + Mouse)
       const holdBtn = $("btn-hold-reveal");
       const privacyCard = $("privacy-card");
 
@@ -1739,12 +1717,20 @@
       });
     }
 
-    // Boot Application
-    window.addEventListener("DOMContentLoaded", () => {
+    // Boot Application safely whether DOMContentLoaded already fired or not
+    function bootApp() {
+      restoreSessionFromStorage();
       bindEvents();
       updateSetupStepperUI();
+      updateResumeBanner();
       initFirebaseAndAuth();
-    });
+    }
+
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", bootApp);
+    } else {
+      bootApp();
+    }
   </script>
 </body>
 </html>
