@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Undercover &amp; Mr. White — Social Deduction Party Game</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: {
+              950: '#09090b',
+              900: '#121216',
+              800: '#1b1b22',
+              700: '#272732',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .tactile-card {
+      background: linear-gradient(145deg, #18181f 0%, #121216 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65);
+    }
+    .tactile-btn {
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
+    }
+    .tactile-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+    .animate-pulse-slow {
+      animation: pulseSlow 2.6s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+  <!-- Top Header -->
+  <header class="w-full max-w-md mx-auto px-4 pt-5 pb-3 flex items-center justify-between">
+    <button id="btn-home-nav" class="flex items-center gap-2.5 text-left group focus:outline-none">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-rose-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-base font-extrabold tracking-tight text-white leading-none">UNDERCOVER</h1>
+        <p class="text-[11px] font-semibold tracking-wider text-zinc-400 uppercase mt-0.5">&amp; MR. WHITE</p>
+      </div>
+    </button>
+
+    <div class="flex items-center gap-2">
+      <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-zinc-900 border border-zinc-800 text-zinc-400">
+        <span id="connection-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="connection-text">Connecting...</span>
+      </span>
+      <button id="btn-rules-open" aria-label="How to play" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 tactile-btn">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast / Alert Banner -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-md mx-auto px-4 pb-8 flex flex-col justify-center">
+
+    <!-- ==================== VIEW 1: HOME SCREEN ==================== -->
+    <section id="view-home" class="space-y-5">
+      <div class="tactile-card rounded-3xl p-6 text-center space-y-3">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-semibold">
+          <span>Multiplayer Social Deduction</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+          Trust No One.<br/>Watch Every Word.
+        </h2>
+        <p class="text-sm text-zinc-400 leading-relaxed">
+          Civilians share a secret word. Undercovers get a slightly different word. Mr. White gets nothing at all.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3.5">
+        <!-- Host Card -->
+        <button id="btn-go-host" class="tactile-card tactile-btn rounded-3xl p-5 text-left group hover:border-indigo-500/50 transition-colors relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="space-y-1 pr-3">
+              <div class="inline-flex items-center gap-2 text-indigo-400 font-bold text-xs uppercase tracking-wider">
+                <span>Game Master</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-white">Host a New Room</h3>
+              <p class="text-xs text-zinc-400 leading-relaxed">
+                Set the secret words, configure roles, and generate a 4-letter join code for your group.
+              </p>
+            </div>
+            <div class="w-12 h-12 shrink-0 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 group-hover:scale-105 transition-transform">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- Join Card -->
+        <button id="btn-go-join" class="tactile-card tactile-btn rounded-3xl p-5 text-left group hover:border-emerald-500/50 transition-colors relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="space-y-1 pr-3">
+              <div class="inline-flex items-center gap-2 text-emerald-400 font-bold text-xs uppercase tracking-wider">
+                <span>Player</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-white">Join with Room Code</h3>
+              <p class="text-xs text-zinc-400 leading-relaxed">
+                Enter your 4-character room code on your own phone to privately receive your secret word or role.
+              </p>
+            </div>
+            <div class="w-12 h-12 shrink-0 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-lg shadow-emerald-600/30 group-hover:scale-105 transition-transform">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+              </svg>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Resume Session Banner (populated dynamically if local session exists in memory) -->
+      <div id="resume-banner" class="hidden tactile-card rounded-2xl p-4 border-amber-500/30 bg-amber-500/5 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">Active Session</p>
+          <p id="resume-label" class="text-sm font-semibold text-white mt-0.5">Room ABCD</p>
+        </div>
+        <button id="btn-resume-session" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs tactile-btn">
+          Re-enter
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: HOST SETUP FORM ==================== -->
+    <section id="view-host-setup" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <button id="btn-host-back" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white py-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Back
+        </button>
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Game Master Setup</span>
+      </div>
+
+      <form id="form-create-room" class="tactile-card rounded-3xl p-5 space-y-5">
+        <!-- Secret Words Section -->
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-zinc-300">Secret Words</label>
+            <button type="button" id="btn-random-pair" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-xs font-semibold tactile-btn">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Random Word Pair
+            </button>
+          </div>
+
+          <!-- Civilian Word -->
+          <div class="space-y-1.5">
+            <label for="input-civilian-word" class="block text-xs font-medium text-sky-400">
+              Civilian Secret Word <span class="text-zinc-500">(Majority)</span>
+            </label>
+            <div class="relative">
+              <input
+                id="input-civilian-word"
+                type="password"
+                autocomplete="off"
+                placeholder="e.g., Coffee"
+                required
+                class="w-full bg-zinc-950 border border-zinc-800 focus:border-sky-500 rounded-2xl px-4 py-3 pr-11 text-sm font-semibold text-white placeholder-zinc-600 focus:outline-none"
+              />
+              <button type="button" data-toggle-input="input-civilian-word" class="toggle-visibility-btn absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-zinc-400 hover:text-white" aria-label="Toggle Civilian Word Visibility">
+                <svg class="w-4 h-4 eye-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Undercover Word -->
+          <div class="space-y-1.5">
+            <label for="input-undercover-word" class="block text-xs font-medium text-amber-400">
+              Undercover Related Word <span class="text-zinc-500">(Similar concept)</span>
+            </label>
+            <div class="relative">
+              <input
+                id="input-undercover-word"
+                type="password"
+                autocomplete="off"
+                placeholder="e.g., Tea"
+                required
+                class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-2xl px-4 py-3 pr-11 text-sm font-semibold text-white placeholder-zinc-600 focus:outline-none"
+              />
+              <button type="button" data-toggle-input="input-undercover-word" class="toggle-visibility-btn absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-zinc-400 hover:text-white" aria-label="Toggle Undercover Word Visibility">
+                <svg class="w-4 h-4 eye-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-zinc-800/80" />
+
+        <!-- Player & Role Counts -->
+        <div class="space-y-3">
+          <label class="text-xs font-bold uppercase tracking-wider text-zinc-300">Role Distribution</label>
+
+          <!-- Total Players -->
+          <div class="flex items-center justify-between bg-zinc-950/90 border border-zinc-800/90 rounded-2xl px-4 py-3">
+            <div>
+              <p class="text-sm font-bold text-white">Total Players</p>
+              <p class="text-[11px] text-zinc-500">4 to 20 players</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" data-stepper="total" data-delta="-1" class="w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-lg tactile-btn">−</button>
+              <span id="count-total" class="w-6 text-center font-mono font-extrabold text-base text-white">6</span>
+              <button type="button" data-stepper="total" data-delta="1" class="w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-lg tactile-btn">+</button>
+            </div>
+          </div>
+
+          <!-- Undercovers -->
+          <div class="flex items-center justify-between bg-zinc-950/90 border border-zinc-800/90 rounded-2xl px-4 py-3">
+            <div>
+              <p class="text-sm font-bold text-amber-400">Undercovers</p>
+              <p class="text-[11px] text-zinc-500">Get the related word</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" data-stepper="undercover" data-delta="-1" class="w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-lg tactile-btn">−</button>
+              <span id="count-undercover" class="w-6 text-center font-mono font-extrabold text-base text-amber-400">1</span>
+              <button type="button" data-stepper="undercover" data-delta="1" class="w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-lg tactile-btn">+</button>
+            </div>
+          </div>
+
+          <!-- Mr. White / Impostors -->
+          <div class="flex items-center justify-between bg-zinc-950/90 border border-zinc-800/90 rounded-2xl px-4 py-3">
+            <div>
+              <p class="text-sm font-bold text-rose-400">Mr. White (Impostor)</p>
+              <p class="text-[11px] text-zinc-500">Gets no word at all</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" data-stepper="mrwhite" data-delta="-1" class="w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-lg tactile-btn">−</button>
+              <span id="count-mrwhite" class="w-6 text-center font-mono font-extrabold text-base text-rose-400">1</span>
+              <button type="button" data-stepper="mrwhite" data-delta="1" class="w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-lg tactile-btn">+</button>
+            </div>
+          </div>
+
+          <!-- Calculated Civilians Summary -->
+          <div id="civilian-summary-box" class="flex items-center justify-between rounded-2xl px-4 py-3 bg-sky-500/10 border border-sky-500/25">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              <span class="text-xs font-bold text-sky-300">Civilians (Auto-calculated)</span>
+            </div>
+            <span id="count-civilian" class="font-mono font-extrabold text-base text-sky-300">4</span>
+          </div>
+          <p id="role-validation-error" class="hidden text-xs font-semibold text-rose-400 px-1">
+            Civilians must strictly outnumber Undercovers + Mr. White combined.
+          </p>
+        </div>
+
+        <!-- Blind Undercover Toggle -->
+        <div class="flex items-center justify-between bg-zinc-950/90 border border-zinc-800/90 rounded-2xl px-4 py-3.5 gap-3">
+          <div>
+            <p class="text-xs font-bold text-white">Blind Undercover Mode</p>
+            <p class="text-[11px] text-zinc-400 leading-snug mt-0.5">
+              Undercovers see only their word without being told they are Undercover (classic rules).
+            </p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="toggle-blind-undercover" type="checkbox" checked class="sr-only peer" />
+            <div class="w-11 h-6 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+          </label>
+        </div>
+
+        <button id="btn-submit-create" type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-indigo-600/25 tactile-btn disabled:opacity-40 disabled:pointer-events-none">
+          Create Room &amp; Generate Code
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== VIEW 3: GAME MASTER DASHBOARD ==================== -->
+    <section id="view-host-dashboard" class="hidden space-y-4">
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between">
+        <button id="btn-gm-leave" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white py-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Home
+        </button>
+        <span class="px-2.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-[11px] font-bold text-indigo-300 uppercase tracking-wider">
+          Game Master Console
+        </span>
+      </div>
+
+      <!-- Win Condition Banner -->
+      <div id="gm-winner-banner" class="hidden rounded-3xl p-5 border text-center space-y-1.5 shadow-xl">
+        <p id="gm-winner-eyebrow" class="text-[11px] font-extrabold uppercase tracking-widest"></p>
+        <h3 id="gm-winner-title" class="text-2xl font-black text-white"></h3>
+        <p id="gm-winner-desc" class="text-xs text-zinc-300"></p>
+      </div>
+
+      <!-- Room Code & Secret Words Card -->
+      <div class="tactile-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Room Join Code</p>
+            <div id="gm-room-code" class="font-mono text-4xl font-black tracking-[0.22em] text-white mt-1 select-all">
+              ----
+            </div>
+          </div>
+          <button id="btn-copy-code" class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold text-white tactile-btn">
+            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copy-code-label">Copy Code</span>
+          </button>
+        </div>
+
+        <!-- GM Secret Reference Bar -->
+        <div class="bg-zinc-950 border border-zinc-800/90 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div class="space-y-1 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="text-sky-400 font-bold">Civilian:</span>
+              <span id="gm-word-civilian" class="font-mono font-bold text-white">••••••</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-amber-400 font-bold">Undercover:</span>
+              <span id="gm-word-undercover" class="font-mono font-bold text-white">••••••</span>
+            </div>
+          </div>
+          <button id="btn-gm-toggle-secrets" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-bold text-zinc-300 tactile-btn">
+            Peek Words &amp; Roles
+          </button>
+        </div>
+      </div>
+
+      <!-- Round Tracker & Controls -->
+      <div class="tactile-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">
+              Players (<span id="gm-joined-count">0</span> / <span id="gm-max-count">0</span>)
+            </h3>
+            <p class="text-[11px] text-zinc-400">
+              Round <span id="gm-round-number" class="font-bold text-indigo-400">1</span> &bull; Tap Eliminate after group vote
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-next-round" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-200 tactile-btn">
+              + Round
+            </button>
+          </div>
+        </div>
+
+        <!-- Suggested Starting Speaker Pill -->
+        <div id="gm-starter-callout" class="hidden rounded-2xl bg-indigo-500/10 border border-indigo-500/20 px-3.5 py-2.5 flex items-center justify-between">
+          <span class="text-[11px] text-indigo-300 font-medium">Suggested 1st Clue Speaker:</span>
+          <span id="gm-starter-name" class="text-xs font-extrabold text-white">—</span>
+        </div>
+
+        <!-- Players List -->
+        <div id="gm-players-list" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Empty Lobby Placeholder -->
+        <div id="gm-empty-lobby" class="py-6 text-center space-y-1.5 border border-dashed border-zinc-800 rounded-2xl">
+          <p class="text-xs font-semibold text-zinc-300">Waiting for players to join...</p>
+          <p class="text-[11px] text-zinc-500">Share code <span id="gm-empty-code" class="font-mono font-bold text-indigo-400">----</span> so players can join on their phones.</p>
+        </div>
+      </div>
+
+      <!-- Reset / New Round Action -->
+      <button id="btn-open-reset-modal" class="w-full py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-extrabold text-zinc-200 tracking-wide tactile-btn">
+        New Round / Reset Room with New Words
+      </button>
+    </section>
+
+    <!-- ==================== VIEW 4: PLAYER JOIN SCREEN ==================== -->
+    <section id="view-player-join" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <button id="btn-join-back" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white py-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Back
+        </button>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Join Game</span>
+      </div>
+
+      <form id="form-join-room" class="tactile-card rounded-3xl p-6 space-y-5">
+        <div class="space-y-1">
+          <h2 class="text-xl font-black text-white">Enter Room Details</h2>
+          <p class="text-xs text-zinc-400">Ask your Game Master for the 4-character room code.</p>
+        </div>
+
+        <div class="space-y-4">
+          <div class="space-y-1.5">
+            <label for="input-join-code" class="block text-xs font-bold uppercase tracking-wider text-zinc-400">4-Character Code</label>
+            <input
+              id="input-join-code"
+              type="text"
+              maxlength="4"
+              autocomplete="off"
+              autocapitalize="characters"
+              placeholder="ABCD"
+              required
+              class="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-2xl px-4 py-4 text-center font-mono text-3xl font-black tracking-[0.3em] uppercase text-white placeholder-zinc-700 focus:outline-none"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="input-player-name" class="block text-xs font-bold uppercase tracking-wider text-zinc-400">Your Name</label>
+            <input
+              id="input-player-name"
+              type="text"
+              maxlength="18"
+              autocomplete="off"
+              placeholder="e.g., Alex"
+              required
+              class="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-2xl px-4 py-3.5 text-base font-bold text-white placeholder-zinc-600 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <button id="btn-submit-join" type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-emerald-600/25 tactile-btn disabled:opacity-40">
+          Join Room &amp; Get Role
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== VIEW 5: PLAYER ROLE & LIVE ROOM SCREEN ==================== -->
+    <section id="view-player-room" class="hidden space-y-4">
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between">
+        <button id="btn-player-leave" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white py-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Leave
+        </button>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 font-mono text-xs font-extrabold text-zinc-300">
+            ROOM <span id="player-room-code-badge" class="text-white">----</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Player Identity & Eliminated Status -->
+      <div class="flex items-center justify-between px-1">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Playing As</p>
+          <h2 id="player-display-name" class="text-lg font-extrabold text-white">—</h2>
+        </div>
+        <span id="player-status-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
+          Active in Round 1
+        </span>
+      </div>
+
+      <!-- GAME OVER / FINAL REVEAL SCREEN (Shown when room.status === 'ended') -->
+      <div id="player-gameover-card" class="hidden tactile-card rounded-3xl p-5 space-y-4 border-indigo-500/40">
+        <div id="player-winner-header" class="rounded-2xl p-4 text-center space-y-1">
+          <p id="player-winner-eyebrow" class="text-[11px] font-extrabold uppercase tracking-widest"></p>
+          <h3 id="player-winner-title" class="text-2xl font-black text-white"></h3>
+          <p id="player-winner-desc" class="text-xs text-zinc-200"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-zinc-950 border border-sky-500/30 rounded-2xl p-3 text-center">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Civilian Word</p>
+            <p id="reveal-civilian-word" class="text-base font-black text-white mt-1 break-words">—</p>
+          </div>
+          <div class="bg-zinc-950 border border-amber-500/30 rounded-2xl p-3 text-center">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Undercover Word</p>
+            <p id="reveal-undercover-word" class="text-base font-black text-white mt-1 break-words">—</p>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-zinc-400">Everyone's Roles</p>
+          <div id="player-final-roles-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- PRIVACY SHIELD & SECRET ROLE CARD (Shown while game is active) -->
+      <div id="player-active-card-wrapper" class="space-y-3">
+        <div
+          id="privacy-card"
+          class="tactile-card rounded-3xl p-6 min-h-[260px] flex flex-col items-center justify-center text-center relative overflow-hidden no-select cursor-pointer border-2 border-zinc-800 transition-all"
+        >
+          <!-- HIDDEN SHIELD STATE -->
+          <div id="shield-locked-state" class="space-y-3 py-4">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-zinc-900 border border-zinc-700/80 flex items-center justify-center text-indigo-400 shadow-inner">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <p class="text-base font-extrabold text-white">Secret Role Hidden</p>
+              <p class="text-xs text-zinc-400 max-w-[230px] mx-auto">
+                Make sure nobody is looking at your screen, then press &amp; hold below to peek.
+              </p>
+            </div>
+          </div>
+
+          <!-- REVEALED ROLE STATE -->
+          <div id="shield-revealed-state" class="hidden space-y-4 py-2 w-full">
+            <span id="role-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-widest">
+              ROLE
+            </span>
+
+            <div class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-4">
+              <p id="secret-word-caption" class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">
+                Your Secret Word
+              </p>
+              <p id="secret-word-display" class="text-2xl sm:text-3xl font-black text-white tracking-tight break-words">
+                —
+              </p>
+            </div>
+
+            <p id="role-objective-text" class="text-xs text-zinc-300 leading-relaxed max-w-[260px] mx-auto">
+              Give a subtle 1-word clue that proves you know the word without giving it away.
+            </p>
+          </div>
+        </div>
+
+        <!-- Dual Hold / Toggle Privacy Controls -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <button
+            id="btn-hold-reveal"
+            type="button"
+            class="col-span-2 py-4 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-400 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-indigo-600/25 no-select tactile-btn flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            Hold to Peek
+          </button>
+          <button
+            id="btn-toggle-lock"
+            type="button"
+            class="py-4 px-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-300 tactile-btn"
+          >
+            Toggle Lock
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Roster Status for Players -->
+      <div class="tactile-card rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">
+            Players in Room (<span id="player-roster-count">0</span>/<span id="player-roster-max">0</span>)
+          </h3>
+          <span class="text-[11px] text-zinc-500">Live status</span>
+        </div>
+        <div id="player-roster-list" class="space-y-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full max-w-md mx-auto px-4 pb-5 text-center">
+    <p class="text-[11px] text-zinc-600">
+      Undercover &amp; Mr. White &bull; Pass-free multiplayer party game
+    </p>
+  </footer>
+
+  <!-- ==================== MODAL 1: MR. WHITE FINAL GUESS ==================== -->
+  <div id="modal-mrwhite" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="tactile-card rounded-3xl max-w-sm w-full p-6 space-y-4 border-rose-500/40">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <div class="space-y-1.5">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-rose-400">Mr. White Caught!</p>
+        <h3 id="modal-mrwhite-title" class="text-xl font-black text-white">Last-Chance Guess</h3>
+        <p class="text-xs text-zinc-300 leading-relaxed">
+          Before leaving the game, <span id="modal-mrwhite-name" class="font-bold text-white">Mr. White</span> gets ONE spoken guess at the <span class="text-sky-400 font-bold">Civilian Secret Word</span> (<span id="modal-mrwhite-target-word" class="font-mono font-bold text-sky-300">—</span>).
+        </p>
+      </div>
+      <div class="grid grid-cols-1 gap-2.5 pt-1">
+        <button id="btn-mrwhite-correct" class="w-full py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs tracking-wide tactile-btn">
+          Guessed Correctly — Mr. White Steals Win!
+        </button>
+        <button id="btn-mrwhite-wrong" class="w-full py-3.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs tracking-wide tactile-btn">
+          Wrong Guess — Eliminate Mr. White
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: RESET ROOM / NEW ROUND ==================== -->
+  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="tactile-card rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-white">New Round / Reset Room</h3>
+        <button id="btn-close-reset" class="p-1.5 rounded-xl text-zinc-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-zinc-400 leading-relaxed">
+        Keep the same room code and connected players, deal fresh shuffled roles, and start Round 1 with new words.
+      </p>
+      <form id="form-reset-room" class="space-y-3.5">
+        <div class="flex justify-end">
+          <button type="button" id="btn-reset-random-pair" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300">
+            Fill Random Word Pair
+          </button>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-sky-400">New Civilian Secret Word</label>
+          <input id="input-reset-civilian" type="text" required placeholder="e.g., Guitar" class="w-full bg-zinc-950 border border-zinc-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-amber-400">New Undercover Related Word</label>
+          <input id="input-reset-undercover" type="text" required placeholder="e.g., Violin" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs tracking-wide tactile-btn">
+          Deal New Roles &amp; Start Round 1
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: RULES GUIDE ==================== -->
+  <div id="modal-rules" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="tactile-card rounded-3xl max-w-sm w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-white">How to Play</h3>
+        <button id="btn-close-rules" class="p-1.5 rounded-xl text-zinc-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs text-zinc-300 leading-relaxed">
+        <div class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-1">
+          <p class="font-extrabold text-sky-400">1. Civilians (Majority)</p>
+          <p>Receive the main secret word. Give 1-word clues to find teammates without making the word obvious to Mr. White.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-1">
+          <p class="font-extrabold text-amber-400">2. Undercovers</p>
+          <p>Receive a closely related word. Blend in with Civilians and survive until only 1 Civilian remains.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-1">
+          <p class="font-extrabold text-rose-400">3. Mr. White (Impostor)</p>
+          <p>Receives NO word. Listen to everyone's clues and bluff. If voted out, Mr. White gets one final guess at the Civilian word to steal the win!</p>
+        </div>
+      </div>
+      <button id="btn-rules-gotit" class="w-full py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs tactile-btn">
+        Got It
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE & GAME LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /**
+     * ============================================================================
+     * 1. FIREBASE INITIALIZATION
+     * Supports both the hosted canvas environment (__firebase_config) and
+     * standalone GitHub Pages deployment (replace placeholder config if self-hosting).
+     * ============================================================================
+     */
+    const defaultGithubPagesConfig = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const firebaseConfig = (typeof __firebase_config !== "undefined" && __firebase_config)
+      ? JSON.parse(__firebase_config)
+      : defaultGithubPagesConfig;
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "undercover-mrwhite-gh";
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+
+    // 15 Clever Built-in Word Pairs for GM Inspiration
+    const WORD_PAIRS = [
+      ["Coffee", "Tea"],
+      ["Beach", "Swimming Pool"],
+      ["Guitar", "Violin"],
+      ["Netflix", "YouTube"],
+      ["Pizza", "Burger"],
+      ["Apple", "Pear"],
+      ["Airplane", "Helicopter"],
+      ["Snowboard", "Ski"],
+      ["Instagram", "TikTok"],
+      ["Vampire", "Werewolf"],
+      ["Sunglasses", "Reading Glasses"],
+      ["Pancake", "Waffle"],
+      ["Bicycle", "Motorcycle"],
+      ["Ocean", "Lake"],
+      ["Harry Potter", "Star Wars"]
+    ];
+
+    /**
+     * ============================================================================
+     * 2. APPLICATION STATE (In-Memory)
+     * ============================================================================
+     */
+    const state = {
+      view: "home",
+      setup: {
+        total: 6,
+        undercover: 1,
+        mrwhite: 1
+      },
+      activeRoomCode: null,
+      roleMode: null, // 'gm' | 'player'
+      playerName: null,
+      roomData: null,
+      unsubscribeRoom: null,
+      gmPeekSecrets: false,
+      playerPeekLocked: false,
+      playerHoldingPeek: false,
+      pendingMrWhiteIndex: null
+    };
+
+    /**
+     * ============================================================================
+     * 3. DOM HELPERS & UI UTILITIES
+     * ============================================================================
+     */
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(message, type = "info") {
+      const container = $("toast-container");
+      const toast = document.createElement("div");
+      const styles = {
+        info: "bg-zinc-900 border-zinc-700 text-zinc-100",
+        success: "bg-emerald-950/95 border-emerald-500/40 text-emerald-200",
+        error: "bg-rose-950/95 border-rose-500/40 text-rose-200"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold text-center transition-all duration-200 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-6px)";
+        setTimeout(() => toast.remove(), 220);
+      }, 3000);
+    }
+
+    function switchView(viewName) {
+      state.view = viewName;
+      const views = ["home", "host-setup", "host-dashboard", "player-join", "player-room"];
+      views.forEach((v) => {
+        const el = $(`view-${v}`);
+        if (el) el.classList.toggle("hidden", v !== viewName);
+      });
+      updateResumeBanner();
+    }
+
+    function updateResumeBanner() {
+      const banner = $("resume-banner");
+      if (state.view === "home" && state.activeRoomCode && state.roleMode) {
+        banner.classList.remove("hidden");
+        $("resume-label").textContent = `Room ${state.activeRoomCode} (${state.roleMode === "gm" ? "Game Master" : state.playerName})`;
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    function setConnectionStatus(status) {
+      const dot = $("connection-dot");
+      const text = $("connection-text");
+      if (status === "connected") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        text.textContent = "Live Sync";
+      } else if (status === "error") {
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+        text.textContent = "Config Needed";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+        text.textContent = "Connecting...";
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. AUTHENTICATION & FIRESTORE PATHS (Strict Compliance)
+     * ============================================================================
+     */
+    async function initFirebaseAndAuth() {
+      try {
+        if (!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_FIREBASE_API_KEY") {
+          setConnectionStatus("error");
+          showToast("Add your Firebase config in index.html to enable multiplayer sync.", "error");
+          return;
+        }
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user) {
+            setConnectionStatus("connected");
+          }
+        });
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (err) {
+        console.error("Firebase init/auth error:", err);
+        setConnectionStatus("error");
+        showToast("Connection failed. Check network or Firebase setup.", "error");
+      }
+    }
+
+    // Strict Artifact Public Collection Path: /artifacts/{appId}/public/data/rooms/{roomCode}
+    function getRoomDocRef(roomCode) {
+      return doc(db, "artifacts", appId, "public", "data", "rooms", roomCode.toUpperCase());
+    }
+
+    /**
+     * ============================================================================
+     * 5. GAME LOGIC HELPERS (Deck Shuffling, Code Gen, Win Condition Check)
+     * ============================================================================
+     */
+    function generateRoomCode() {
+      // Excludes ambiguous characters O, 0, I, 1
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 4; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function buildShuffledRoleDeck(total, undercovers, mrWhites) {
+      const civilians = total - undercovers - mrWhites;
+      const deck = [
+        ...Array(civilians).fill("civilian"),
+        ...Array(undercovers).fill("undercover"),
+        ...Array(mrWhites).fill("mrwhite")
+      ];
+      // Fisher-Yates shuffle
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function evaluateWinCondition(room) {
+      if (!room || !room.players || room.players.length === 0) return null;
+      // Only evaluate once at least 1 player has been eliminated or all slots filled & active
+      const activePlayers = room.players.filter((p) => !p.eliminated);
+      const activeCivilians = activePlayers.filter((p) => p.role === "civilian").length;
+      const activeInfiltrators = activePlayers.filter((p) => p.role === "undercover" || p.role === "mrwhite").length;
+
+      // Also account for unjoined slots so game doesn't prematurely end while lobby is still filling
+      const remainingUnassignedRoles = (room.roleDeck || []).slice(room.players.length);
+      const unassignedCivilians = remainingUnassignedRoles.filter((r) => r === "civilian").length;
+      const unassignedInfiltrators = remainingUnassignedRoles.filter((r) => r === "undercover" || r === "mrwhite").length;
+
+      const totalRemainingCivilians = activeCivilians + unassignedCivilians;
+      const totalRemainingInfiltrators = activeInfiltrators + unassignedInfiltrators;
+
+      if (totalRemainingInfiltrators === 0) {
+        return {
+          winner: "civilians",
+          title: "Civilians Win!",
+          desc: "All Undercovers and Mr. White have been eliminated."
+        };
+      }
+
+      if (totalRemainingCivilians <= 1) {
+        return {
+          winner: "infiltrators",
+          title: "Undercover & Mr. White Win!",
+          desc: "Infiltrators survived until only 1 Civilian remained."
+        };
+      }
+
+      return null;
+    }
+
+    function getRandomWordPair() {
+      return WORD_PAIRS[Math.floor(Math.random() * WORD_PAIRS.length)];
+    }
+
+    /**
+     * ============================================================================
+     * 6. ROOM SUBSCRIPTION (Real-time Firestore Sync)
+     * ============================================================================
+     */
+    function subscribeToRoom(roomCode) {
+      if (state.unsubscribeRoom) {
+        state.unsubscribeRoom();
+        state.unsubscribeRoom = null;
+      }
+
+      const roomRef = getRoomDocRef(roomCode);
+      state.unsubscribeRoom = onSnapshot(
+        roomRef,
+        (snapshot) => {
+          if (!snapshot.exists()) {
+            showToast("Room no longer exists.", "error");
+            state.activeRoomCode = null;
+            state.roomData = null;
+            switchView("home");
+            return;
+          }
+          state.roomData = snapshot.data();
+          if (state.roleMode === "gm") {
+            renderGmDashboard();
+          } else if (state.roleMode === "player") {
+            renderPlayerRoom();
+          }
+        },
+        (error) => {
+          console.error("Room snapshot error:", error);
+          showToast("Lost connection to room updates.", "error");
+        }
+      );
+    }
+
+    /**
+     * ============================================================================
+     * 7. GAME MASTER (HOST) ACTIONS & RENDERING
+     * ============================================================================
+     */
+    function updateSetupStepperUI() {
+      const { total, undercover, mrwhite } = state.setup;
+      const civilian = total - undercover - mrwhite;
+
+      $("count-total").textContent = total;
+      $("count-undercover").textContent = undercover;
+      $("count-mrwhite").textContent = mrwhite;
+      $("count-civilian").textContent = civilian;
+
+      const isValid = civilian > (undercover + mrwhite) && civilian >= 2;
+      const summaryBox = $("civilian-summary-box");
+      const errText = $("role-validation-error");
+      const submitBtn = $("btn-submit-create");
+
+      if (isValid) {
+        summaryBox.className = "flex items-center justify-between rounded-2xl px-4 py-3 bg-sky-500/10 border border-sky-500/25";
+        errText.classList.add("hidden");
+        submitBtn.disabled = false;
+      } else {
+        summaryBox.className = "flex items-center justify-between rounded-2xl px-4 py-3 bg-rose-500/10 border border-rose-500/30";
+        errText.classList.remove("hidden");
+        submitBtn.disabled = true;
+      }
+    }
+
+    async function handleCreateRoom(e) {
+      e.preventDefault();
+      if (!currentUser || !db) {
+        showToast("Please wait for connection before creating a room.", "error");
+        return;
+      }
+
+      const civilianWord = $("input-civilian-word").value.trim();
+      const undercoverWord = $("input-undercover-word").value.trim();
+
+      if (!civilianWord || !undercoverWord) {
+        showToast("Enter both secret words first.", "error");
+        return;
+      }
+      if (civilianWord.toLowerCase() === undercoverWord.toLowerCase()) {
+        showToast("Civilian and Undercover words must be different.", "error");
+        return;
+      }
+
+      const { total, undercover, mrwhite } = state.setup;
+      const blindUndercover = $("toggle-blind-undercover").checked;
+      const submitBtn = $("btn-submit-create");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Creating Room...";
+
+      try {
+        // Generate a collision-free 4-character room code
+        let roomCode = generateRoomCode();
+        let attempts = 0;
+        while (attempts < 5) {
+          const existing = await getDoc(getRoomDocRef(roomCode));
+          if (!existing.exists()) break;
+          roomCode = generateRoomCode();
+          attempts++;
+        }
+
+        const roleDeck = buildShuffledRoleDeck(total, undercover, mrwhite);
+        const newRoom = {
+          code: roomCode,
+          hostUid: currentUser.uid,
+          civilianWord,
+          undercoverWord,
+          totalPlayers: total,
+          undercoverCount: undercover,
+          mrWhiteCount: mrwhite,
+          blindUndercover,
+          roleDeck,
+          players: [],
+          round: 1,
+          status: "active", // 'active' | 'ended'
+          winner: null,
+          winnerTitle: "",
+          winnerDesc: "",
+          createdAt: Date.now()
+        };
+
+        await setDoc(getRoomDocRef(roomCode), newRoom);
+
+        state.activeRoomCode = roomCode;
+        state.roleMode = "gm";
+        state.gmPeekSecrets = false;
+        subscribeToRoom(roomCode);
+        switchView("host-dashboard");
+        showToast(`Room ${roomCode} created!`, "success");
+      } catch (err) {
+        console.error("Create room failed:", err);
+        showToast("Could not create room. Please try again.", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Create Room & Generate Code";
+      }
+    }
+
+    function renderGmDashboard() {
+      const room = state.roomData;
+      if (!room) return;
+
+      $("gm-room-code").textContent = room.code;
+      $("gm-empty-code").textContent = room.code;
+      $("gm-joined-count").textContent = room.players.length;
+      $("gm-max-count").textContent = room.totalPlayers;
+      $("gm-round-number").textContent = room.round || 1;
+
+      // Secrets Peek Toggle
+      const showSecrets = state.gmPeekSecrets || room.status === "ended";
+      $("gm-word-civilian").textContent = showSecrets ? room.civilianWord : "••••••";
+      $("gm-word-undercover").textContent = showSecrets ? room.undercoverWord : "••••••";
+      $("btn-gm-toggle-secrets").textContent = state.gmPeekSecrets ? "Hide Words & Roles" : "Peek Words & Roles";
+
+      // Winner Banner
+      const winnerBanner = $("gm-winner-banner");
+      if (room.status === "ended" && room.winner) {
+        winnerBanner.classList.remove("hidden");
+        if (room.winner === "civilians") {
+          winnerBanner.className = "rounded-3xl p-5 border border-sky-500/40 bg-sky-500/15 text-center space-y-1.5 shadow-xl";
+          $("gm-winner-eyebrow").className = "text-[11px] font-extrabold uppercase tracking-widest text-sky-400";
+          $("gm-winner-eyebrow").textContent = "Victory";
+        } else {
+          winnerBanner.className = "rounded-3xl p-5 border border-rose-500/40 bg-rose-500/15 text-center space-y-1.5 shadow-xl";
+          $("gm-winner-eyebrow").className = "text-[11px] font-extrabold uppercase tracking-widest text-rose-400";
+          $("gm-winner-eyebrow").textContent = "Infiltrators Triumph";
+        }
+        $("gm-winner-title").textContent = room.winnerTitle;
+        $("gm-winner-desc").textContent = room.winnerDesc;
+      } else {
+        winnerBanner.classList.add("hidden");
+      }
+
+      // Suggested starting speaker (excludes Mr. White per classic rules)
+      const activeNonMrWhite = room.players.filter((p) => !p.eliminated && p.role !== "mrwhite");
+      if (activeNonMrWhite.length > 0 && room.status === "active") {
+        $("gm-starter-callout").classList.remove("hidden");
+        const starterIndex = ((room.round || 1) - 1) % activeNonMrWhite.length;
+        $("gm-starter-name").textContent = activeNonMrWhite[starterIndex].name;
+      } else {
+        $("gm-starter-callout").classList.add("hidden");
+      }
+
+      // Render Player List
+      const listEl = $("gm-players-list");
+      const emptyEl = $("gm-empty-lobby");
+      listEl.innerHTML = "";
+
+      if (room.players.length === 0) {
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      room.players.forEach((player, idx) => {
+        const card = document.createElement("div");
+        const isElim = !!player.eliminated;
+        card.className = `flex items-center justify-between gap-3 rounded-2xl px-4 py-3 border transition-colors ${
+          isElim
+            ? "bg-zinc-950/60 border-zinc-800/60 opacity-75"
+            : "bg-zinc-950 border-zinc-800"
+        }`;
+
+        const roleMeta = getRoleBadgeMeta(player.role);
+        const revealRole = isElim || showSecrets;
+
+        card.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-extrabold ${isElim ? "line-through text-zinc-500" : "text-white"} truncate">
+                ${escapeHtml(player.name)}
+              </span>
+              ${isElim ? `<span class="px-2 py-0.5 rounded-md bg-zinc-800 text-[10px] font-bold text-zinc-400 uppercase">Out</span>` : ""}
+            </div>
+            <div class="mt-1">
+              ${
+                revealRole
+                  ? `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${roleMeta.pillClass}">${roleMeta.label}</span>`
+                  : `<span class="text-[11px] text-zinc-500 font-medium">Role hidden</span>`
+              }
+            </div>
+          </div>
+          <div class="shrink-0">
+            ${
+              !isElim && room.status === "active"
+                ? `<button data-elim-index="${idx}" class="btn-eliminate-player px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold tactile-btn">
+                    Eliminate
+                  </button>`
+                : ""
+            }
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      // Attach eliminate listeners
+      document.querySelectorAll(".btn-eliminate-player").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.getAttribute("data-elim-index"), 10);
+          handleEliminatePlayer(idx);
+        });
+      });
+    }
+
+    async function handleEliminatePlayer(playerIndex) {
+      const room = state.roomData;
+      if (!room || !room.players[playerIndex]) return;
+
+      const targetPlayer = room.players[playerIndex];
+
+      // If target is Mr. White, trigger the Last-Chance Guess modal first
+      if (targetPlayer.role === "mrwhite") {
+        state.pendingMrWhiteIndex = playerIndex;
+        $("modal-mrwhite-name").textContent = targetPlayer.name;
+        $("modal-mrwhite-target-word").textContent = room.civilianWord;
+        $("modal-mrwhite").classList.remove("hidden");
+        return;
+      }
+
+      await finalizePlayerElimination(playerIndex, false);
+    }
+
+    async function finalizePlayerElimination(playerIndex, mrWhiteGuessedRight) {
+      const room = state.roomData;
+      if (!room) return;
+
+      const updatedPlayers = room.players.map((p, idx) =>
+        idx === playerIndex ? { ...p, eliminated: true } : p
+      );
+
+      const updatedRoom = { ...room, players: updatedPlayers };
+      const updatePayload = { players: updatedPlayers };
+
+      if (mrWhiteGuessedRight) {
+        updatePayload.status = "ended";
+        updatePayload.winner = "infiltrators";
+        updatePayload.winnerTitle = "Mr. White Steals the Win!";
+        updatePayload.winnerDesc = `${room.players[playerIndex].name} correctly guessed "${room.civilianWord}"!`;
+      } else {
+        const winResult = evaluateWinCondition(updatedRoom);
+        if (winResult) {
+          updatePayload.status = "ended";
+          updatePayload.winner = winResult.winner;
+          updatePayload.winnerTitle = winResult.title;
+          updatePayload.winnerDesc = winResult.desc;
+        }
+      }
+
+      try {
+        await updateDoc(getRoomDocRef(room.code), updatePayload);
+        showToast(`${room.players[playerIndex].name} eliminated!`, "info");
+      } catch (err) {
+        console.error("Elimination update failed:", err);
+        showToast("Failed to update player status.", "error");
+      }
+    }
+
+    async function handleResetRoom(e) {
+      e.preventDefault();
+      const room = state.roomData;
+      if (!room) return;
+
+      const newCivWord = $("input-reset-civilian").value.trim();
+      const newUndWord = $("input-reset-undercover").value.trim();
+      if (!newCivWord || !newUndWord) return;
+      if (newCivWord.toLowerCase() === newUndWord.toLowerCase()) {
+        showToast("Words must be different.", "error");
+        return;
+      }
+
+      const newDeck = buildShuffledRoleDeck(
+        room.totalPlayers,
+        room.undercoverCount,
+        room.mrWhiteCount
+      );
+
+      // Re-assign fresh roles to all currently connected players
+      const resetPlayers = room.players.map((p, idx) => ({
+        ...p,
+        role: newDeck[idx] || "civilian",
+        eliminated: false
+      }));
+
+      try {
+        await updateDoc(getRoomDocRef(room.code), {
+          civilianWord: newCivWord,
+          undercoverWord: newUndWord,
+          roleDeck: newDeck,
+          players: resetPlayers,
+          round: 1,
+          status: "active",
+          winner: null,
+          winnerTitle: "",
+          winnerDesc: ""
+        });
+        $("modal-reset").classList.add("hidden");
+        $("input-reset-civilian").value = "";
+        $("input-reset-undercover").value = "";
+        state.gmPeekSecrets = false;
+        showToast("New round started with fresh roles!", "success");
+      } catch (err) {
+        console.error("Reset room failed:", err);
+        showToast("Could not reset room.", "error");
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 8. PLAYER JOIN & PRIVATE ROLE SCREEN
+     * ============================================================================
+     */
+    async function handleJoinRoom(e) {
+      e.preventDefault();
+      if (!currentUser || !db) {
+        showToast("Connecting to server... try again in a second.", "error");
+        return;
+      }
+
+      const code = $("input-join-code").value.trim().toUpperCase();
+      const name = $("input-player-name").value.trim();
+
+      if (code.length !== 4) {
+        showToast("Enter a valid 4-character room code.", "error");
+        return;
+      }
+      if (!name) {
+        showToast("Enter your name.", "error");
+        return;
+      }
+
+      const submitBtn = $("btn-submit-join");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Joining...";
+
+      try {
+        const roomRef = getRoomDocRef(code);
+        const snap = await getDoc(roomRef);
+
+        if (!snap.exists()) {
+          showToast(`Room "${code}" not found.`, "error");
+          return;
+        }
+
+        const room = snap.data();
+        const existingIndex = (room.players || []).findIndex(
+          (p) => p.name.toLowerCase() === name.toLowerCase()
+        );
+
+        // Reconnect existing player seamlessly if name matches
+        if (existingIndex !== -1) {
+          state.activeRoomCode = code;
+          state.roleMode = "player";
+          state.playerName = room.players[existingIndex].name;
+          state.playerPeekLocked = false;
+          state.playerHoldingPeek = false;
+          subscribeToRoom(code);
+          switchView("player-room");
+          showToast(`Reconnected as ${state.playerName}!`, "success");
+          return;
+        }
+
+        // Check if room is full
+        if (room.players.length >= room.totalPlayers) {
+          showToast("This room is already full.", "error");
+          return;
+        }
+
+        const assignedRole = room.roleDeck[room.players.length] || "civilian";
+        const newPlayer = {
+          uid: currentUser.uid,
+          name,
+          role: assignedRole,
+          eliminated: false,
+          joinedAt: Date.now()
+        };
+
+        const updatedPlayers = [...room.players, newPlayer];
+        await updateDoc(roomRef, { players: updatedPlayers });
+
+        state.activeRoomCode = code;
+        state.roleMode = "player";
+        state.playerName = name;
+        state.playerPeekLocked = false;
+        state.playerHoldingPeek = false;
+        subscribeToRoom(code);
+        switchView("player-room");
+        showToast(`Joined Room ${code}!`, "success");
+      } catch (err) {
+        console.error("Join room error:", err);
+        showToast("Failed to join room. Check code and try again.", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Join Room & Get Role";
+      }
+    }
+
+    function renderPlayerRoom() {
+      const room = state.roomData;
+      if (!room) return;
+
+      $("player-room-code-badge").textContent = room.code;
+      $("player-display-name").textContent = state.playerName || "Player";
+      $("player-roster-count").textContent = room.players.length;
+      $("player-roster-max").textContent = room.totalPlayers;
+
+      const me = room.players.find(
+        (p) => p.name.toLowerCase() === (state.playerName || "").toLowerCase()
+      );
+
+      // Update status pill
+      const statusPill = $("player-status-pill");
+      if (me && me.eliminated) {
+        statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 border border-rose-500/30 text-rose-300";
+        statusPill.textContent = "Eliminated";
+      } else {
+        statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300";
+        statusPill.textContent = `Active • Round ${room.round || 1}`;
+      }
+
+      // Game Over vs Active Role Card
+      if (room.status === "ended") {
+        $("player-active-card-wrapper").classList.add("hidden");
+        $("player-gameover-card").classList.remove("hidden");
+
+        const header = $("player-winner-header");
+        if (room.winner === "civilians") {
+          header.className = "rounded-2xl p-4 text-center space-y-1 bg-sky-500/15 border border-sky-500/30";
+          $("player-winner-eyebrow").className = "text-[11px] font-extrabold uppercase tracking-widest text-sky-400";
+          $("player-winner-eyebrow").textContent = "Civilians Victory";
+        } else {
+          header.className = "rounded-2xl p-4 text-center space-y-1 bg-rose-500/15 border border-rose-500/30";
+          $("player-winner-eyebrow").className = "text-[11px] font-extrabold uppercase tracking-widest text-rose-400";
+          $("player-winner-eyebrow").textContent = "Infiltrators Victory";
+        }
+        $("player-winner-title").textContent = room.winnerTitle;
+        $("player-winner-desc").textContent = room.winnerDesc;
+        $("reveal-civilian-word").textContent = room.civilianWord;
+        $("reveal-undercover-word").textContent = room.undercoverWord;
+
+        // Render full role reveal list
+        const finalRolesEl = $("player-final-roles-list");
+        finalRolesEl.innerHTML = "";
+        room.players.forEach((p) => {
+          const meta = getRoleBadgeMeta(p.role);
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between bg-zinc-950 border border-zinc-800/90 rounded-xl px-3.5 py-2.5";
+          row.innerHTML = `
+            <span class="text-xs font-bold text-white">${escapeHtml(p.name)}</span>
+            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${meta.pillClass}">${meta.label}</span>
+          `;
+          finalRolesEl.appendChild(row);
+        });
+      } else {
+        $("player-active-card-wrapper").classList.remove("hidden");
+        $("player-gameover-card").classList.add("hidden");
+
+        if (me) {
+          populateRoleCardContent(me.role, room);
+        }
+        updatePrivacyCardVisual();
+      }
+
+      // Render Live Roster
+      const rosterEl = $("player-roster-list");
+      rosterEl.innerHTML = "";
+      room.players.forEach((p) => {
+        const isMe = p.name.toLowerCase() === (state.playerName || "").toLowerCase();
+        const isElim = !!p.eliminated;
+        const meta = getRoleBadgeMeta(p.role);
+
+        const row = document.createElement("div");
+        row.className = `flex items-center justify-between rounded-2xl px-3.5 py-2.5 border ${
+          isElim ? "bg-zinc-950/50 border-zinc-800/50 opacity-70" : "bg-zinc-950 border-zinc-800"
+        }`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full ${isElim ? "bg-rose-500" : "bg-emerald-400"}"></span>
+            <span class="text-xs font-bold ${isElim ? "line-through text-zinc-500" : "text-white"}">
+              ${escapeHtml(p.name)} ${isMe ? '<span class="text-indigo-400 font-semibold">(You)</span>' : ""}
+            </span>
+          </div>
+          <div>
+            ${
+              isElim
+                ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${meta.pillClass}">Out • ${meta.label}</span>`
+                : `<span class="text-[11px] font-semibold text-zinc-400">Alive</span>`
+            }
+          </div>
+        `;
+        rosterEl.appendChild(row);
+      });
+    }
+
+    function populateRoleCardContent(role, room) {
+      const badge = $("role-badge");
+      const caption = $("secret-word-caption");
+      const wordDisplay = $("secret-word-display");
+      const objective = $("role-objective-text");
+
+      if (role === "civilian") {
+        badge.className = "inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-sky-500/20 border border-sky-500/40 text-sky-300";
+        badge.textContent = "CIVILIAN";
+        caption.textContent = "Your Secret Word";
+        wordDisplay.textContent = room.civilianWord;
+        wordDisplay.className = "text-2xl sm:text-3xl font-black text-white tracking-tight break-words";
+        objective.textContent = "Give a subtle 1-word clue that proves you know the secret word without giving it away to Mr. White.";
+      } else if (role === "undercover") {
+        if (room.blindUndercover) {
+          // Classic Blind Undercover mode: looks identical to Civilian card so player must deduce their status!
+          badge.className = "inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-sky-500/20 border border-sky-500/40 text-sky-300";
+          badge.textContent = "SECRET WORD";
+          caption.textContent = "Your Word (Civilian or Undercover)";
+          wordDisplay.textContent = room.undercoverWord;
+          wordDisplay.className = "text-2xl sm:text-3xl font-black text-white tracking-tight break-words";
+          objective.textContent = "Listen carefully to others' clues. If your word feels slightly different, you are Undercover—blend in!";
+        } else {
+          badge.className = "inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-amber-500/20 border border-amber-500/40 text-amber-300";
+          badge.textContent = "UNDERCOVER";
+          caption.textContent = "Your Related Word";
+          wordDisplay.textContent = room.undercoverWord;
+          wordDisplay.className = "text-2xl sm:text-3xl font-black text-amber-300 tracking-tight break-words";
+          objective.textContent = "You have a slightly different word than Civilians. Blend in with their clues and survive!";
+        }
+      } else {
+        badge.className = "inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-rose-500/20 border border-rose-500/40 text-rose-300";
+        badge.textContent = "MR. WHITE (IMPOSTOR)";
+        caption.textContent = "No Secret Word";
+        wordDisplay.textContent = "BLUFF & DEDUCE";
+        wordDisplay.className = "text-xl sm:text-2xl font-black text-rose-400 tracking-wide";
+        objective.textContent = "You have no word! Listen to everyone's clues, bluff convincingly, and figure out the Civilians' secret word.";
+      }
+    }
+
+    function updatePrivacyCardVisual() {
+      const isRevealed = state.playerHoldingPeek || state.playerPeekLocked;
+      const card = $("privacy-card");
+      const lockBtn = $("btn-toggle-lock");
+
+      if (isRevealed) {
+        $("shield-locked-state").classList.add("hidden");
+        $("shield-revealed-state").classList.remove("hidden");
+        card.classList.add("border-indigo-500/60");
+        card.classList.remove("border-zinc-800");
+      } else {
+        $("shield-locked-state").classList.remove("hidden");
+        $("shield-revealed-state").classList.add("hidden");
+        card.classList.remove("border-indigo-500/60");
+        card.classList.add("border-zinc-800");
+      }
+
+      lockBtn.textContent = state.playerPeekLocked ? "Hide Card" : "Keep Open";
+      lockBtn.className = state.playerPeekLocked
+        ? "py-4 px-3 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-xs font-bold text-amber-300 tactile-btn"
+        : "py-4 px-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-300 tactile-btn";
+    }
+
+    function getRoleBadgeMeta(role) {
+      if (role === "civilian") {
+        return {
+          label: "Civilian",
+          pillClass: "bg-sky-500/15 border border-sky-500/30 text-sky-300"
+        };
+      }
+      if (role === "undercover") {
+        return {
+          label: "Undercover",
+          pillClass: "bg-amber-500/15 border border-amber-500/30 text-amber-300"
+        };
+      }
+      return {
+        label: "Mr. White",
+        pillClass: "bg-rose-500/15 border border-rose-500/30 text-rose-300"
+      };
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    /**
+     * ============================================================================
+     * 9. EVENT LISTENERS WIRING
+     * ============================================================================
+     */
+    function bindEvents() {
+      // Header & Navigation
+      $("btn-home-nav").addEventListener("click", () => switchView("home"));
+      $("btn-go-host").addEventListener("click", () => {
+        updateSetupStepperUI();
+        switchView("host-setup");
+      });
+      $("btn-go-join").addEventListener("click", () => switchView("player-join"));
+      $("btn-host-back").addEventListener("click", () => switchView("home"));
+      $("btn-join-back").addEventListener("click", () => switchView("home"));
+      $("btn-gm-leave").addEventListener("click", () => switchView("home"));
+      $("btn-player-leave").addEventListener("click", () => switchView("home"));
+
+      $("btn-resume-session").addEventListener("click", () => {
+        if (state.roleMode === "gm") switchView("host-dashboard");
+        else if (state.roleMode === "player") switchView("player-room");
+      });
+
+      // Rules Modal
+      $("btn-rules-open").addEventListener("click", () => $("modal-rules").classList.remove("hidden"));
+      $("btn-close-rules").addEventListener("click", () => $("modal-rules").classList.add("hidden"));
+      $("btn-rules-gotit").addEventListener("click", () => $("modal-rules").classList.add("hidden"));
+
+      // Mask / Unmask Secret Inputs in Host Setup
+      document.querySelectorAll(".toggle-visibility-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-toggle-input");
+          const input = $(targetId);
+          if (!input) return;
+          input.type = input.type === "password" ? "text" : "password";
+        });
+      });
+
+      // Random Word Pair Quick-Fill
+      $("btn-random-pair").addEventListener("click", () => {
+        const [civ, und] = getRandomWordPair();
+        const civInput = $("input-civilian-word");
+        const undInput = $("input-undercover-word");
+        civInput.value = civ;
+        undInput.value = und;
+        civInput.type = "text";
+        undInput.type = "text";
+        showToast(`Loaded: ${civ} / ${und}`, "info");
+      });
+
+      // Role Steppers
+      document.querySelectorAll("[data-stepper]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const field = btn.getAttribute("data-stepper");
+          const delta = parseInt(btn.getAttribute("data-delta"), 10);
+
+          if (field === "total") {
+            state.setup.total = Math.min(20, Math.max(4, state.setup.total + delta));
+          } else if (field === "undercover") {
+            state.setup.undercover = Math.min(8, Math.max(0, state.setup.undercover + delta));
+          } else if (field === "mrwhite") {
+            state.setup.mrwhite = Math.min(5, Math.max(0, state.setup.mrwhite + delta));
+          }
+          updateSetupStepperUI();
+        });
+      });
+
+      // Host Create Room Form
+      $("form-create-room").addEventListener("submit", handleCreateRoom);
+
+      // Copy Room Code (iFrame-safe execCommand fallback + modern clipboard)
+      $("btn-copy-code").addEventListener("click", () => {
+        const code = state.activeRoomCode;
+        if (!code) return;
+        const tempInput = document.createElement("input");
+        tempInput.value = code;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+          document.execCommand("copy");
+          $("copy-code-label").textContent = "Copied!";
+          showToast(`Room code ${code} copied!`, "success");
+          setTimeout(() => {
+            $("copy-code-label").textContent = "Copy Code";
+          }, 2000);
+        } catch (err) {
+          showToast("Copy failed—share code manually.", "error");
+        }
+        document.body.removeChild(tempInput);
+      });
+
+      // GM Toggle Peek Words & Roles
+      $("btn-gm-toggle-secrets").addEventListener("click", () => {
+        state.gmPeekSecrets = !state.gmPeekSecrets;
+        renderGmDashboard();
+      });
+
+      // GM Next Round Counter
+      $("btn-next-round").addEventListener("click", async () => {
+        if (!state.roomData) return;
+        const nextRound = (state.roomData.round || 1) + 1;
+        try {
+          await updateDoc(getRoomDocRef(state.roomData.code), { round: nextRound });
+          showToast(`Advanced to Round ${nextRound}`, "info");
+        } catch (err) {
+          showToast("Failed to advance round.", "error");
+        }
+      });
+
+      // Mr. White Modal Actions
+      $("btn-mrwhite-correct").addEventListener("click", async () => {
+        $("modal-mrwhite").classList.add("hidden");
+        if (state.pendingMrWhiteIndex !== null) {
+          await finalizePlayerElimination(state.pendingMrWhiteIndex, true);
+          state.pendingMrWhiteIndex = null;
+        }
+      });
+
+      $("btn-mrwhite-wrong").addEventListener("click", async () => {
+        $("modal-mrwhite").classList.add("hidden");
+        if (state.pendingMrWhiteIndex !== null) {
+          await finalizePlayerElimination(state.pendingMrWhiteIndex, false);
+          state.pendingMrWhiteIndex = null;
+        }
+      });
+
+      // Reset Room Modal
+      $("btn-open-reset-modal").addEventListener("click", () => $("modal-reset").classList.remove("hidden"));
+      $("btn-close-reset").addEventListener("click", () => $("modal-reset").classList.add("hidden"));
+      $("btn-reset-random-pair").addEventListener("click", () => {
+        const [civ, und] = getRandomWordPair();
+        $("input-reset-civilian").value = civ;
+        $("input-reset-undercover").value = und;
+      });
+      $("form-reset-room").addEventListener("submit", handleResetRoom);
+
+      // Player Join Form
+      $("input-join-code").addEventListener("input", (e) => {
+        e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      });
+      $("form-join-room").addEventListener("submit", handleJoinRoom);
+
+      // Privacy Shield Hold-to-Peek & Toggle Lock (Touch + Mouse)
+      const holdBtn = $("btn-hold-reveal");
+      const privacyCard = $("privacy-card");
+
+      const startHold = (e) => {
+        e.preventDefault();
+        state.playerHoldingPeek = true;
+        updatePrivacyCardVisual();
+      };
+      const endHold = () => {
+        state.playerHoldingPeek = false;
+        updatePrivacyCardVisual();
+      };
+
+      [holdBtn, privacyCard].forEach((el) => {
+        el.addEventListener("mousedown", startHold);
+        el.addEventListener("touchstart", startHold, { passive: false });
+      });
+
+      window.addEventListener("mouseup", endHold);
+      window.addEventListener("touchend", endHold);
+      window.addEventListener("touchcancel", endHold);
+
+      $("btn-toggle-lock").addEventListener("click", () => {
+        state.playerPeekLocked = !state.playerPeekLocked;
+        updatePrivacyCardVisual();
+      });
+    }
+
+    // Boot Application
+    window.addEventListener("DOMContentLoaded", () => {
+      bindEvents();
+      updateSetupStepperUI();
+      initFirebaseAndAuth();
+    });
+  </script>
+</body>
+</html>
