@@ -763,22 +763,78 @@
     let currentUser = null;
 
     const WORD_PAIRS = [
+      // Drinks & Food
       ["Coffee", "Tea"],
-      ["Beach", "Swimming Pool"],
-      ["Guitar", "Violin"],
-      ["Netflix", "YouTube"],
       ["Pizza", "Burger"],
       ["Apple", "Pear"],
-      ["Airplane", "Helicopter"],
-      ["Snowboard", "Ski"],
-      ["Instagram", "TikTok"],
-      ["Vampire", "Werewolf"],
-      ["Sunglasses", "Reading Glasses"],
       ["Pancake", "Waffle"],
-      ["Bicycle", "Motorcycle"],
+      ["Milk Tea", "Iced Latte"],
+      ["Sushi", "Sashimi"],
+      ["Ice Cream", "Frozen Yogurt"],
+      ["Chocolate", "Caramel"],
+      ["Ramen", "Pho"],
+      ["Mango", "Pineapple"],
+      ["Croissant", "Donut"],
+      ["Ketchup", "Mayonnaise"],
+      ["Popcorn", "Potato Chips"],
+      ["Sparkling Water", "Soda"],
+      ["Adobo", "Sinigang"],
+
+      // Places & Travel
+      ["Beach", "Swimming Pool"],
       ["Ocean", "Lake"],
-      ["Harry Potter", "Star Wars"]
+      ["Airplane", "Helicopter"],
+      ["Hotel", "Airbnb"],
+      ["Elevator", "Escalator"],
+      ["Library", "Bookstore"],
+      ["Museum", "Art Gallery"],
+      ["Campground", "Picnic Park"],
+      ["Airport", "Train Station"],
+      ["Island", "Peninsula"],
+
+      // Entertainment & Pop Culture
+      ["Netflix", "YouTube"],
+      ["Instagram", "TikTok"],
+      ["Harry Potter", "Star Wars"],
+      ["Vampire", "Werewolf"],
+      ["Spotify", "Apple Music"],
+      ["Karaoke", "Concert"],
+      ["Board Game", "Card Game"],
+      ["Podcast", "Radio Show"],
+      ["Superhero", "Villain"],
+      ["Anime", "Cartoon"],
+
+      // Everyday Objects & Tech
+      ["Guitar", "Violin"],
+      ["Sunglasses", "Reading Glasses"],
+      ["Bicycle", "Motorcycle"],
+      ["Laptop", "Tablet"],
+      ["Headphones", "Earbuds"],
+      ["Backpack", "Suitcase"],
+      ["Umbrella", "Raincoat"],
+      ["Candle", "Flashlight"],
+      ["Pillow", "Cushion"],
+      ["Smartwatch", "Alarm Clock"],
+      ["Credit Card", "Gift Card"],
+      ["Passport", "Driver's License"],
+
+      // Activities, Sports & Nature
+      ["Snowboard", "Ski"],
+      ["Snorkeling", "Scuba Diving"],
+      ["Jogging", "Hiking"],
+      ["Yoga", "Pilates"],
+      ["Sunrise", "Sunset"],
+      ["Thunder", "Lightning"],
+      ["Butterfly", "Moth"],
+      ["Dolphin", "Whale"],
+      ["Penguin", "Flamingo"],
+      ["Cactus", "Bonsai"],
+      ["Volcano", "Mountain"],
+      ["Telescope", "Binoculars"],
+      ["Chess", "Checkers"]
     ];
+
+    let lastWordPairIndex = -1;
 
     const state = {
       view: "home",
@@ -1033,13 +1089,11 @@
         const params = new URLSearchParams(window.location.search);
         const roomParam = (params.get("room") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
         if (roomParam.length === 4) {
-          // Clean ?room= from URL so subsequent page refreshes don't override an active session
           if (window.history && window.history.replaceState) {
             const cleanUrl = window.location.pathname + window.location.hash;
             window.history.replaceState({}, document.title, cleanUrl);
           }
 
-          // If already actively in this exact room, resume directly; otherwise open pre-filled Join screen
           if (state.activeRoomCode === roomParam && state.roleMode) {
             subscribeToRoom(roomParam);
             switchView(state.roleMode === "gm" ? "host-dashboard" : "player-room");
@@ -1249,7 +1303,13 @@
     }
 
     function getRandomWordPair() {
-      return WORD_PAIRS[Math.floor(Math.random() * WORD_PAIRS.length)];
+      if (WORD_PAIRS.length <= 1) return WORD_PAIRS[0];
+      let idx = Math.floor(Math.random() * WORD_PAIRS.length);
+      if (idx === lastWordPairIndex) {
+        idx = (idx + 1) % WORD_PAIRS.length;
+      }
+      lastWordPairIndex = idx;
+      return WORD_PAIRS[idx];
     }
 
     function subscribeToRoom(roomCode) {
@@ -2022,7 +2082,6 @@
       });
     }
 
-    // Boot Application safely whether DOMContentLoaded already fired or not
     function bootApp() {
       restoreSessionFromStorage();
       bindEvents();
